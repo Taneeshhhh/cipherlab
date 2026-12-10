@@ -1,0 +1,16 @@
+{
+  "name": "cipherlab",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "screenshot": "node scripts/screenshot.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}
