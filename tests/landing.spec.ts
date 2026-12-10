@@ -51,7 +51,7 @@ test('computes the current residue while stepping and scrubbing with a keyboard'
   expect(browserErrors).toEqual([]);
 });
 
-test('opens all experimental previews and keeps focus on the new page', async ({ page }) => {
+test('opens the core labs and keeps focus on the new page', async ({ page }) => {
   await page.goto(url);
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
@@ -63,18 +63,23 @@ test('opens all experimental previews and keeps focus on the new page', async ({
   await expect(index.getByRole('heading', { name: 'Experiments' })).toBeFocused();
   await index.getByRole('link', { name: 'RSA', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'RSA', exact: true })).toBeVisible();
+  const notes = page.getByRole('region', { name: 'Study notes' });
+  for (const level of ['Intuition', 'Mathematics', 'Research']) {
+    await expect(notes.getByRole('heading', { name: level, exact: true })).toBeVisible();
+  }
+  await expect(notes.getByText('65', { exact: true })).toBeVisible();
+  await expect(notes.getByRole('link', { name: /RSA-OAEP/ })).toHaveAttribute('href', /rfc8017\.html#section-7\.1$/);
 
   const navigation = page.getByRole('navigation', { name: 'Laboratories' });
   for (const name of ['Diffie–Hellman', 'SHA-256']) {
     await navigation.getByRole('link', { name, exact: true }).click();
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
-    await expect(page.getByText('This laboratory is in development.')).toBeVisible();
     await expect(page.getByRole('main')).toBeFocused();
     await expect(navigation.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page');
   }
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Diffie–Hellman', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Back to CipherLab' }).click();
+  await page.getByRole('link', { name: 'CipherLab home' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Cryptography');
 });
 
@@ -92,6 +97,35 @@ test('reflows at desktop, tablet, and mobile widths with reduced motion', async 
     await expect(page.locator('.proof-row-reduce p')).toHaveCSS('transform', 'none');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
+});
+
+test('browses the categorized index and uses planned previews and related links', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(url);
+  await page.getByRole('link', { name: 'Index', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Experiment index', exact: true })).toBeVisible();
+  const categories = page.getByRole('navigation', { name: 'Experiment categories' });
+  await expect(categories.getByRole('link')).toHaveCount(11);
+  await expect(categories.getByRole('link', { name: 'Multimedia security' })).toHaveCount(0);
+  await categories.getByRole('link', { name: 'Symmetric cryptography', exact: true }).click();
+  await expect(page).toHaveURL(/#\/experiments\/symmetric$/);
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Mathematical foundations' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'AES', exact: true })).toHaveAccessibleDescription('Planned');
+  await page.getByRole('link', { name: 'AES', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'AES', exact: true })).toBeVisible();
+  await expect(page.getByText('Planned experiment.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Study notes' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Block cipher modes' }).click();
+  await expect(page.getByRole('heading', { name: 'Block cipher modes' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'AES', exact: true })).toBeVisible();
+  await page.goto(`${url}#/experiments/privacy`);
+  await expect(page.getByRole('heading', { name: 'Privacy-preserving computing' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.goto(`${url}#/experiments/multimedia`);
+  await expect(page.getByRole('heading', { name: 'Symmetric cryptography', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Image encryption comparisons' })).toHaveAccessibleDescription('Planned');
 });
 
 test('opening animation leaves the dial live and pauses after scrolling offscreen', async ({ page }) => {
@@ -117,4 +151,97 @@ test('opening animation leaves the dial live and pauses after scrolling offscree
   await expect(atmosphere).toHaveAttribute('data-running', 'false');
   await expect(page.getByRole('heading', { name: 'Experiments' })).toBeFocused();
   await expect.poll(() => equation.evaluate((element) => getComputedStyle(element).transform)).not.toBe(beforeScroll);
+});
+
+test('RSA generates a key, traces numeric encryption and decryption, and invalidates edited inputs', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${url}#/rsa`);
+  const generate = page.getByRole('button', { name: 'Generate keys', exact: true });
+  const encrypt = page.getByRole('button', { name: 'Encrypt', exact: true });
+  const decrypt = page.getByRole('button', { name: 'Decrypt', exact: true });
+  await expect(encrypt).toBeDisabled();
+  await generate.click();
+  await expect(page.getByTestId('rsa-modulus')).toHaveText('3233');
+  await expect(page.getByTestId('rsa-totient')).toHaveText('3120');
+  await expect(page.getByTestId('rsa-private-exponent')).toHaveText('2753');
+  await expect(page.getByRole('list', { name: 'Euclidean algorithm steps' })).toBeVisible();
+
+  await page.getByRole('textbox', { name: 'Plaintext m' }).fill('3233');
+  await encrypt.click();
+  await expect(page.getByRole('alert')).toContainText('less than the RSA modulus');
+  await page.getByRole('textbox', { name: 'Plaintext m' }).fill('65');
+  await encrypt.click();
+  await expect(page.getByTestId('rsa-ciphertext')).toHaveText('2790');
+  await page.getByRole('button', { name: 'Next bit' }).click();
+  await expect(page.getByRole('heading', { name: /Step 2 of 5/ })).toBeVisible();
+  await decrypt.click();
+  await expect(page.getByTestId('rsa-recovered')).toHaveText('65');
+  await expect(page.getByRole('heading', { name: 'Decryption trace' })).toBeVisible();
+
+  await page.getByRole('textbox', { name: 'Prime p' }).fill('63');
+  await expect(encrypt).toBeDisabled();
+  await expect(page.getByTestId('rsa-recovered')).toHaveText('—');
+  await generate.click();
+  await expect(page.getByRole('alert')).toContainText('distinct prime');
+  await page.getByLabel('Example preset').selectOption({ label: 'Smaller numbers' });
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await generate.click();
+  await expect(page.getByTestId('rsa-modulus')).toHaveText('187');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Prime p' })).toHaveValue('61');
+  await expect(encrypt).toBeDisabled();
+});
+
+test('Diffie–Hellman sends only public values and derives each side separately', async ({ page }) => {
+  await page.goto(`${url}#/diffie-hellman`);
+  const channel = page.getByRole('region', { name: 'Public channel' });
+  const calculate = page.getByRole('button', { name: 'Calculate public values' });
+  const exchange = page.getByRole('button', { name: 'Exchange public values' });
+  const derive = page.getByRole('button', { name: 'Derive shared secrets' });
+  await expect(exchange).toBeDisabled();
+  await calculate.click();
+  await expect(page.getByLabel('Alice public value', { exact: true })).toHaveText('8');
+  await expect(page.getByLabel('Bob public value', { exact: true })).toHaveText('19');
+  await expect(channel.getByText('A = 8', { exact: true })).toHaveCount(0);
+  await exchange.click();
+  await expect(channel).toHaveAttribute('data-exchange-stage', 'exchanged');
+  await expect(channel.getByText('A = 8', { exact: true })).toBeVisible();
+  await expect(channel.getByText('B = 19', { exact: true })).toBeVisible();
+  await expect(channel.getByText('Private', { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel('Alice shared secret', { exact: true })).toHaveCount(0);
+
+  await derive.click();
+  await expect(page.getByLabel('Alice shared secret', { exact: true })).toHaveText('2');
+  await expect(page.getByLabel('Bob shared secret', { exact: true })).toHaveText('2');
+  await page.getByText('Alice derives the private shared secret', { exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Why authentication matters' })).toBeVisible();
+
+  await page.getByRole('textbox', { name: 'Generator g' }).fill('4');
+  await expect(page.getByLabel('Alice shared secret', { exact: true })).toHaveCount(0);
+  await expect(exchange).toBeDisabled();
+  await calculate.click();
+  await expect(page.getByRole('alert')).toContainText('full multiplicative group');
+});
+
+test('SHA-256 updates live digests and supports pointer, keyboard, and mobile bit inspection', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}#/hashing`);
+  const digestA = page.getByLabel('SHA-256 digest A', { exact: true });
+  await expect(digestA).toHaveText('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  await expect(page.getByText('Hamming distance · 48.44% changed')).toBeVisible();
+  const matrix = page.getByRole('group', { name: '256-bit comparison' });
+  await expect(matrix.getByRole('button')).toHaveCount(256);
+  await matrix.getByRole('button', { name: /^Bit 1,/ }).click();
+  await expect(page.getByTestId('hash-xor')).toContainText('1 ⊕ 0 = 1');
+  await page.keyboard.press('ArrowRight');
+  await expect(matrix.getByRole('button', { name: /^Bit 2,/ })).toBeFocused();
+  await page.getByRole('slider', { name: 'Bit position' }).press('End');
+  await expect(matrix.getByRole('button', { name: /^Bit 256,/ })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('textbox', { name: 'Message A', exact: true }).fill('');
+  await expect(digestA).toHaveText('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+  await page.getByRole('button', { name: 'Match messages' }).click();
+  await expect(page.getByText('Hamming distance · 0.00% changed')).toBeVisible();
+  await page.getByRole('button', { name: 'Load one-bit example' }).click();
+  await expect(page.getByText('Hamming distance · 48.44% changed')).toBeVisible();
 });

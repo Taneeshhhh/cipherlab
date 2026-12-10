@@ -1,0 +1,70 @@
+.learning-notes {
+  max-width: 48rem;
+  margin-top: clamp(2.75rem, 7vw, 5rem);
+}
+
+.learning-notes h2 {
+  margin-bottom: 1rem;
+  font: 400 clamp(2.35rem, 5vw, 3.75rem) / 1 var(--font-display);
+}
+
+.learning-level {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr);
+  gap: 0.625rem 1.5rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.learning-level:last-child {
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.learning-level h3 {
+  color: var(--color-accent);
+  font: 400 clamp(1.45rem, 3vw, 2rem) / 1.1 var(--font-display);
+}
+
+.learning-level .learning-reading p {
+  max-width: 60ch;
+  color: var(--color-muted);
+  font-size: 1rem;
+}
+
+.learning-reading > * + *,
+.learning-example > * + *,
+.learning-terms > * + *,
+.learning-references > * + * {
+  margin-top: 0.75rem;
+}
+
+.learning-terms dd {
+  color: var(--color-muted);
+}
+
+.learning-terms dt,
+.learning-example h4 {
+  font-weight: 600;
+}
+
+.learning-example dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  font: 400 0.875rem / 1.4 var(--font-mono);
+}
+
+.learning-example dl div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.learning-example dl dt {
+  color: var(--color-accent);
+}
+
+@media (max-width: 560px) {
+  .learning-level {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,6 +1,6 @@
 # CipherLab implementation plan
 
-**Status:** Phases 1, 2, 2.5, and 3a complete on 10 December 2026. Phase 3b will build the laboratory interfaces.
+**Status:** Phases 1, 2, 2.5, 3a, 3.5, 3.5.2, and 4A are complete on 10 December 2026. RSA, Diffie–Hellman, and SHA-256 are available. AES and ECC remain planned.
 
 ## Repository and environment
 
@@ -26,20 +26,90 @@
 ## Phase 3a engine handoff
 
 - The cryptography subagent owned the engine and Vitest specs in `src/crypto/`. The main agent reviewed the math and traces, checked the public interfaces, and ran independent verification. The engine uses TypeScript and browser Web Crypto with the existing project dependencies.
-- UI integration should import [shared number theory](src/crypto/numberTheory.ts), [RSA](src/crypto/rsa.ts), [Diffie–Hellman](src/crypto/diffieHellman.ts), and [hashing](src/crypto/hashing.ts) directly. The routes still show their previews. Use the typed traces as the source of the calculations displayed in Phase 3b.
+- The Phase 4A interfaces import [shared number theory](src/crypto/numberTheory.ts), [RSA](src/crypto/rsa.ts), [Diffie–Hellman](src/crypto/diffieHellman.ts), and [hashing](src/crypto/hashing.ts) directly. Typed engine traces supply the displayed calculations.
 - `npm run test:unit -- --pool=threads` passed 46 tests across all four suites. `npm run typecheck` and `npm run build` passed. Independent checks replayed modular-power and Bézout steps, exercised every message residue for modulus 15 and 441 exponent pairs for the worked Diffie–Hellman group, and cross-checked six SHA-256 digests. A Playwright smoke run verified SHA-256 and the bit comparison in Edge's secure context and stepped the existing landing dial.
 
 ## Architecture
 
 | Area | Responsibility |
 | --- | --- |
-| `src/app/` | React and TypeScript shell, navigation, focus on route changes, and a typed experiment registry containing route, title, summary, and page loader. Plan for `#/rsa`, `#/diffie-hellman`, and `#/hashing` so direct links work on static hosts without rewrite rules. Calculate in the browser and keep route fragments free of experiment values. |
+| `src/app/` | React shell and typed experiment registry. Stable lab slugs derive fragment routes. The catalog uses `#/experiments` and `#/experiments/<category>`. Keep route fragments limited to catalog identifiers. Lazy loaders belong to available entries only. |
 | `src/styles/`, `src/components/ui/` | Tailwind theme and shared CSS, accessible native controls, selectively sourced shadcn/ui primitives, and shared equation and feedback styles. Motion animates deliberate state changes and honors reduced motion. |
-| `src/crypto/` | Pure BigInt number theory, validated RSA and Diffie–Hellman computations, and pure digest comparison. An isolated async Web Crypto adapter produces SHA-256 byte arrays from UTF-8 text. Results expose structured steps for UI rendering. |
-| `src/features/` | Landing and one folder per lab. Each owns its field state, validates draft inputs before calculation, and renders domain results through KaTeX, text, and SVG. Editing dependencies invalidates the affected results. Ignore outdated asynchronous hash responses. |
+| `src/crypto/` | Pure BigInt number theory, validated RSA and Diffie–Hellman computations, and pure digest comparison. Keep async browser crypto adapters at the platform boundary. Return typed results and traces. |
+| Protocol models | Add pure, lab-local state transitions with synthetic actors, credentials, and messages when Release 3 needs them. Each model exposes events for the visual sequence. Promote a shared contract once more than one protocol demonstrates the need. |
+| `src/features/` | Landing, lazily loaded editorial index, and one folder per lab. Feature pages own inputs, current results, and playback. Visualisations consume the trace or event data plus a selected step. Editing inputs invalidates dependent results. Ignore outdated async responses. |
+| `src/features/learning/` | Typed, static educational content and a reusable Study notes view. Lab pages can render notes alongside interactive results. Preset values are inputs owned by the lesson. The lab parses them through its normal validation path. |
 | `tests/` | Playwright interaction and responsive checks. Keep Vitest specs with the crypto modules. Reuse the existing screenshot script after adding viewport options. |
 
-Vite produces a static `dist/` bundle. Serve assets from the same origin, including fonts, and keep experiment state in memory. A future lab can add domain functions, a feature page, and a registry entry. AES, digital signatures, PKI, TLS, and homomorphic encryption remain future work. [Vite static deployment](https://vite.dev/guide/static-deploy)
+Vite produces a static `dist/` bundle. Serve assets from the same origin, including fonts and any eventual Wasm, and keep experiment state in memory. The registry is the source of truth for category, route, difficulty, release, prerequisites, related experiments, status, computation mode, and limitations. It lists the first release and selected later topics. The full roadmap below controls what enters each release. The catalog and each of the three available labs have their own chunks. Mark a lab available only after its loader and end-to-end checks are in place. [Vite static deployment](https://vite.dev/guide/static-deploy)
+
+Phase 3.5 verification passed the production build, type checking, 48 Vitest tests, and 5 Edge Playwright tests. Browser coverage checks the original animated landing and dial, existing lab URLs, category deep links, planned preview status, related links, and back navigation. Desktop and mobile production index screenshots were inspected. Both captures had no console errors or horizontal overflow.
+
+### Learning architecture
+
+| Level | What the learner sees |
+| --- | --- |
+| Intuition | A plain-language explanation, a useful analogy or visual, and definitions for unfamiliar terms. |
+| Mathematics | Equations, example inputs, and, once the lab is available, intermediate values and execution controls driven by the engine's trace. |
+| Research | Assumptions, scope and security limitations, and links to standards or other technical references. |
+
+[LearningContent](src/features/learning/content.ts) defines the three levels, with structured notes, terminology, examples, and references. Prerequisites and related experiments come from the registry. The [RSA notes](src/features/learning/rsaNotes.ts) began as the pilot. All three core labs now use this contract. The active catalog has ten categories. Image encryption comparisons remain planned within symmetric cryptography, and the older multimedia-category URL opens the symmetric collection.
+
+Phase 3.5.2 verification passed the production build, type checking, 48 Vitest tests, and 5 Edge Playwright tests. Browser checks cover the RSA study levels and preset, planned previews, the legacy multimedia link, and the animated landing and keyboard regressions. Desktop and mobile production notes were visually inspected. The mobile skip link is clipped until it receives focus.
+
+### Phase 4A lab delivery
+
+- RSA generates an educational key from editable primes and public exponent. The private exponent is derived by extended Euclid. The numerical encryption and decryption views reuse the engine's bit-by-bit powers, with automatic playback, manual steps, reduced-motion support, and two presets.
+- Diffie–Hellman derives public values, exchanges them on a simulated channel, then separately derives each participant's shared value when requested. Generator checks, intermediate powers, and a local authentication explanation support the exercise. Private values stay in the participant lanes.
+- SHA-256 hashes both editable messages through browser Web Crypto. A 16 × 16 map displays the XOR difference, selected-bit readout, and Hamming distance. Keyboard navigation and a mobile range input select bits. A one-bit example and a match action demonstrate the difference between small input changes and identical inputs.
+- All three labs are lazy routes and use the Intuition, Mathematics, and Research notes. Shared layout and form styles preserve the existing tokens, typography, and landing. The cryptographic engine and dependency list stayed intact. The two implementation subagents owned `src/features/rsa/` and `src/features/diffie-hellman/` separately. The main agent integrated the routes, implemented SHA-256, and ran verification.
+- Verified the production build, TypeScript, 48 Vitest tests, and 8 Edge Playwright tests. Inspected the active lab views at 1440 × 900, 768 × 1024, and 390 × 844 and checked reflow down to 320 px. Production interactions showed no browser errors, failed requests, or external requests. Also observed RSA automatic trace playback and the Diffie–Hellman transmission animation with motion enabled.
+
+### Reuse patterns and extraction points
+
+| Pattern | Start with | Reuse when justified |
+| --- | --- | --- |
+| Equations, validation, and example presets | RSA renders validated BigInt values, the existing Euclidean and modular-power traces, and one local preset | Reuse equation, field-error, and preset conventions in Diffie–Hellman. Bring in KaTeX when formulas warrant it. |
+| Steps and playback | RSA presents one selected trace row alongside its result | Share controls after Diffie–Hellman exercises the same selection, reset, and reduced-motion behavior. Keep mathematical trace types separate. |
+| Protocol sequences and data visibility | Diffie–Hellman labels its public channel and local participant traces | Reuse participant and message patterns in the isolated Release 3 models. Keep simulation credentials and private data inside local state. |
+| Bytes, bits, and matrices | SHA-256 renders existing per-bit differences. AES introduces its state matrix | Share byte formatting and legends once both exist. Keep matrix transforms tied to their concrete AES or Hill operations. |
+| Graphs | ECC adds finite-field point addition and scalar multiplication with keyboard-operable controls and text results | Extract axes, labels, and selection behavior after a second graph uses them. Keep the landing dial independent. |
+| Certificate hierarchies | PKI shows a local trust path and per-certificate verification outcomes | Reuse the same certificate fixtures and decisions in TLS. Keep displayed relationships separate from path-validation logic. |
+
+## Proposed releases and complexity
+
+| Release | Scope and recommended order | Complexity |
+| --- | --- | --- |
+| 1 | RSA, Diffie–Hellman, and SHA-256 are available. Next add AES round visualisation, then ECC point addition, scalar multiplication, and finite-field examples. | High for the remaining AES and ECC labs because both add engines and new visual representations. |
+| 2 | Add mathematical foundations, selected classical ciphers (Caesar, affine, and Vigenère), block modes (ECB, CBC, CTR, and GCM), HMAC, and digital signatures including RSA signatures and ECDSA. Build foundations and cipher modes before the signature lessons. | Medium across foundations and classical ciphers. Medium to high for mode correctness, APIs, and signature explanation. |
+| 3 | Start with PKI, X.509 certificates, and trust chains. Add challenge-response and Kerberos as isolated models. Finish with the TLS 1.3 handshake after certificate and key-exchange concepts are covered. | High. Each protocol needs a verified event model, synthetic fixtures, and a clear separation of trust decisions and presentation. |
+| 4 | Start with conceptual homomorphic computation and Shamir's secret sharing. Add introductory post-quantum cryptography and zero-knowledge proofs. Introduce real partial homomorphism before attempting a browser FHE demo. | High for teaching concepts and examples. Very high for real browser FHE, with feasibility and validation deciding scope. |
+
+Deliver one usable lab at a time. Qualify historical or deliberately insecure modes in the lesson itself. Use established browser APIs or libraries for production-style operations. PKI, Kerberos, TLS, and network-security lessons use fictional participants, local state, and synthetic credentials. User-entered cryptographic data remains on the device.
+
+### Category coverage and deferred topics
+
+| Category | Scheduled release work | Future topics |
+| --- | --- | --- |
+| Mathematical foundations | Release 2 covers primes and primality, GCD and extended Euclid, modular arithmetic and inverses, modular exponentiation, Euler and Fermat theorems, the Chinese remainder theorem, and finite fields. | |
+| Classical cryptography | Release 2 starts with Caesar, affine, and Vigenère. | Playfair, Hill, and transposition ciphers. |
+| Symmetric cryptography | AES in Release 1. ECB, CBC, CTR, and GCM in Release 2. | DES and Triple DES as historical studies, and visual image encryption comparisons. |
+| Asymmetric cryptography | RSA and ECC in Release 1, including point addition and scalar multiplication over finite fields. | ElGamal and Rabin. |
+| Key exchange | Diffie–Hellman in Release 1. | ECDH after ECC. |
+| Integrity and authenticity | SHA-256 and avalanche in Release 1. HMAC, digital signatures, RSA signatures, and ECDSA in Release 2. | SHA-3 and historical MD5 and SHA-1. |
+| Identity and trust | Release 3 covers challenge-response, PKI, X.509, trust chains and verification, and Kerberos tickets. | |
+| Secure communication | TLS 1.3 handshake in Release 3. | Hybrid encryption, IPsec, and isolated defensive network concepts. |
+| Advanced cryptography | Release 4 covers partial homomorphism, Shamir's secret sharing, introductory post-quantum cryptography, and zero-knowledge concepts. | Fully homomorphic computation depends on the browser feasibility check below. |
+| Privacy-preserving computing | The homomorphic lesson in Release 4 introduces the underlying encrypted computation model. | Dedicated encrypted computation and encrypted ML inference. |
+
+Reserved expansion areas are multimedia security, searchable encryption, firewalls, and IDS/IPS. Future defensive simulations use synthetic events and local state.
+
+### Homomorphic flagship track
+
+1. Start with a conceptual input → ciphertext → evaluation → decryption story. Label conceptual values as simulated at the point of use.
+2. Validate real additive partial homomorphism with an established Paillier implementation or a comparable library. Compare decrypted results with a plaintext reference. Partial homomorphism supports one operation family. Somewhat homomorphic schemes support a bounded combination of operation types. Fully homomorphic schemes support arbitrary computable circuits in principle, subject to practical costs. [NIST Privacy-Enhancing Cryptography](https://csrc.nist.gov/projects/pec/fhe) and [Internet Society overview](https://www.internetsociety.org/resources/doc/2023/homomorphic-encryption/)
+3. Prototype local Wasm integration only when implementing the advanced track. Investigate maintained bindings for libraries such as Microsoft SEAL or OpenFHE. Check build and license provenance, parameter guidance, ciphertext correctness, memory, download size, worker compatibility, and responsiveness on mobile and desktop before enabling a real FHE lab. Pin and self-host an approved build. Keep the exercise conceptual if feasibility is inadequate. Use established FHE primitives. [Microsoft SEAL](https://github.com/microsoft/SEAL), [OpenFHE](https://github.com/openfheorg/openfhe-development), and [Homomorphic Encryption Security Guidelines](https://homomorphicencryption.org/security-guidelines/)
+4. Defer encrypted ML inference until that adapter has verified accuracy, suitable precision, and measured latency on a small synthetic inference workload.
 
 ## Mathematical contracts
 
@@ -96,7 +166,9 @@ The design and cryptography roles can work in parallel on a small agreed modular
 | 2 · Shell and landing | Complete. Implemented and verified the static shell, landing dial, navigation, tokens, and responsive layout. |
 | 2.5 · Cinematic revision | Complete. Revised the shared palette and landing composition, added the Canvas opening and scroll-linked worked step, and repeated visual and functional verification. |
 | 3a · Cryptographic engine | Complete. Implemented and verified the React-independent engines, typed traces, and mathematical tests. |
-| 3b · Laboratory interfaces | Add the three lab flows and educational explanations around the verified engine. Keep inputs and private results local, use traces to explain computations, and add browser coverage for normal and invalid flows. |
-| 4 · Independent review | QA covers valid and invalid lab flows, keyboard focus, reset and example behavior, reduced motion, and resize/reflow. Check for browser errors and network requests associated with experiment edits. Capture and inspect landing and lab pages at 1440 × 900, 768 × 1024, and 390 × 844. Exercise a narrow 320 px viewport for overflow. Use Playwright interaction captures to inspect the important before/after states. [Playwright configuration](https://playwright.dev/docs/test-configuration) |
+| 3.5 · Product architecture | Added the registry and editorial index. Review the proposed release sequence before expanding the lab implementation. |
+| 3.5.2 · Learning architecture | Complete. Added the reusable learning contract and RSA pilot notes, aligned the catalog with the ten-category scope, and verified the existing lab routes and previews. |
+| 4A · Core interactive laboratories | Complete. Shipped and verified RSA, Diffie–Hellman, and SHA-256 using the existing engines and editorial design. |
+| 4B · Independent review | Review the three interactive labs across browser engines and with assistive technology. Include input validation, keyboard focus, reduced motion, reflow, and request patterns. [Playwright configuration](https://playwright.dev/docs/test-configuration) |
 | 5 · Refinement and regression | Use the first visual pass to correct layout, typography, and contrast. Use the second for interaction clarity, wrapping, focus, and motion. Recapture and inspect affected views. Rerun production build, TypeScript checks, Vitest, and Playwright against the integrated app. |
 | 6 · Documentation and deployment | Write `README.md` with setup, scripts, architecture, mathematical choices, teaching limitations, privacy behavior, and static HTTPS deployment and local preview instructions. Verify the production bundle through normal entry points and record build, type-check, test, console, and screenshot results. |

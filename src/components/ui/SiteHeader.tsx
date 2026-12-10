@@ -1,10 +1,11 @@
-import { experiments, type ExperimentId } from '../../app/experiments';
+import { featuredExperiments } from '../../app/experiments';
 
 interface SiteHeaderProps {
-  activeExperiment?: ExperimentId;
+  route: string;
+  inCatalog: boolean;
 }
 
-export function SiteHeader({ activeExperiment }: SiteHeaderProps) {
+export function SiteHeader({ route, inCatalog }: SiteHeaderProps) {
   return (
     <header className="site-header">
       <div className="site-width site-header__inner">
@@ -17,15 +18,16 @@ export function SiteHeader({ activeExperiment }: SiteHeaderProps) {
           <span>CipherLab</span>
         </a>
         <nav className="site-nav" aria-label="Laboratories">
-          {experiments.map((experiment) => (
+          {featuredExperiments.map((experiment) => (
             <a
               key={experiment.id}
               href={experiment.href}
-              aria-current={activeExperiment === experiment.id ? 'page' : undefined}
+              aria-current={route === experiment.href ? 'page' : undefined}
             >
-              {experiment.navLabel}
+              {experiment.title}
             </a>
           ))}
+          <a href="#/experiments" aria-current={inCatalog ? 'location' : undefined}>Index</a>
         </nav>
       </div>
     </header>

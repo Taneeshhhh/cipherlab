@@ -1,0 +1,124 @@
+.lab-page {
+  padding-block: clamp(2.5rem, 5.7vw, 5.5rem) clamp(4rem, 8vw, 8rem);
+}
+
+.lab-hero {
+  padding-bottom: clamp(1.75rem, 3vw, 3rem);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.lab-hero h1 {
+  margin-block: 0.45rem 1rem;
+  font: 400 clamp(3.85rem, 10vw, 9rem) / 0.9 var(--font-display);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.lab-deck {
+  max-width: 57ch;
+  color: var(--color-muted);
+  font-size: clamp(1rem, 1.7vw, 1.3rem);
+}
+
+.lab-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+
+.lab-field {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.lab-field > label {
+  font-weight: 650;
+}
+
+.lab-field input:not([type='range']),
+.lab-field textarea,
+.lab-field select,
+input.lab-field,
+textarea.lab-field,
+select.lab-field {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--color-control);
+  border-radius: 0;
+  color: var(--color-paper);
+  background: var(--color-ink);
+  font: 400 0.9375rem / 1.45 var(--font-mono);
+}
+
+.lab-field textarea {
+  resize: vertical;
+}
+
+.lab-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.lab-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.875rem;
+  border: 1px solid var(--color-accent);
+  color: var(--color-ink);
+  background: var(--color-accent);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.lab-button:hover:not(:disabled) {
+  color: var(--color-paper);
+  background: var(--color-teal-deep);
+}
+
+.lab-button--quiet {
+  border-color: var(--color-control);
+  color: var(--color-paper);
+  background: transparent;
+}
+
+.lab-button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+
+.lab-error {
+  color: #ffc0ae;
+}
+
+.lab-note {
+  max-width: 70ch;
+  color: var(--color-muted);
+}
+
+.lab-equation {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.lab-section-title {
+  font: 400 clamp(2.2rem, 4.5vw, 3.85rem) / 1 var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.lab-related {
+  margin-top: 0;
+  padding-block: 1.5rem 4rem;
+  border-top: 1px solid var(--color-rule);
+}

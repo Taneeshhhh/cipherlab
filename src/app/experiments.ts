@@ -1,37 +1,187 @@
-export type ExperimentId = 'rsa' | 'diffie-hellman' | 'hashing';
+import type { ComponentType } from 'react';
+import type { LearningContent } from '../features/learning/content';
+import { rsaNotes } from '../features/learning/rsaNotes';
 
-export interface Experiment {
-  id: ExperimentId;
+export const categories = {
+  foundations: 'Mathematical foundations',
+  classical: 'Classical cryptography',
+  symmetric: 'Symmetric cryptography',
+  asymmetric: 'Asymmetric cryptography',
+  'key-exchange': 'Key exchange',
+  integrity: 'Integrity and authenticity',
+  identity: 'Identity and trust',
+  communication: 'Secure communication',
+  advanced: 'Advanced cryptography',
+  privacy: 'Privacy-preserving computing',
+} as const;
+
+export type CategoryId = keyof typeof categories;
+export const categoryIds = Object.keys(categories) as CategoryId[];
+
+type LabStatus =
+  | { status: 'planned' | 'engine-ready'; load?: never }
+  | { status: 'available'; load: () => Promise<{ default: ComponentType }> };
+
+type ExperimentDefinition = {
+  id: string;
   title: string;
-  navLabel: string;
+  category: CategoryId;
+  release: 1 | 2 | 3 | 4 | 'future';
+  difficulty: 'Introductory' | 'Intermediate' | 'Advanced';
+  prerequisites: readonly string[];
+  related: readonly string[];
+  mode: 'computation' | 'simulation' | 'mixed';
   summary: string;
-  notation: string;
-  href: `#/${ExperimentId}`;
-}
+  limitations: string;
+  notation?: string;
+  learning?: LearningContent;
+} & LabStatus;
 
-export const experiments: readonly Experiment[] = [
+export type Experiment = ExperimentDefinition & { href: `#/${string}` };
+
+const definitions: readonly ExperimentDefinition[] = [
   {
-    id: 'rsa',
-    title: 'RSA',
-    navLabel: 'RSA',
+    id: 'rsa', title: 'RSA', category: 'asymmetric', release: 1, difficulty: 'Intermediate',
+    status: 'available', load: () => import('../features/rsa/RsaLab'), mode: 'computation', notation: 'mᵉ mod n',
+    learning: rsaNotes,
     summary: 'Build a key from two primes, then encrypt and recover a number.',
-    notation: 'mᵉ mod n',
-    href: '#/rsa',
+    limitations: 'Textbook RSA uses small primes and raw, deterministic operations. Production encryption requires a standard scheme such as RSA-OAEP.',
+    prerequisites: ['Prime numbers', 'Modular inverses', 'Modular exponentiation'], related: ['prime-numbers', 'diffie-hellman', 'digital-signatures'],
   },
   {
-    id: 'diffie-hellman',
-    title: 'Diffie–Hellman',
-    navLabel: 'Diffie–Hellman',
+    id: 'diffie-hellman', title: 'Diffie–Hellman', category: 'key-exchange', release: 1, difficulty: 'Intermediate',
+    status: 'available', load: () => import('../features/diffie-hellman/DiffieHellmanLab'), mode: 'mixed', notation: 'gᵃᵇ mod p',
     summary: 'See how two people arrive at the same secret over a public channel.',
-    notation: 'gᵃᵇ mod p',
-    href: '#/diffie-hellman',
+    limitations: 'The arithmetic uses small teaching groups and the exchange is local. Unauthenticated Diffie–Hellman provides no peer identity.',
+    prerequisites: ['Prime numbers', 'Modular exponentiation'], related: ['prime-numbers', 'ecc', 'tls'],
   },
   {
-    id: 'hashing',
-    title: 'SHA-256',
-    navLabel: 'SHA-256',
+    id: 'hashing', title: 'SHA-256', category: 'integrity', release: 1, difficulty: 'Introductory',
+    status: 'available', load: () => import('../features/hashing/HashingLab'), mode: 'computation', notation: 'H(m)',
     summary: 'Change one bit of a message and measure how its digest changes.',
-    notation: 'H(m)',
-    href: '#/hashing',
+    limitations: 'Uses browser Web Crypto in a secure context. A digest alone provides no proof of who sent a message.',
+    prerequisites: ['Bytes and binary'], related: ['hmac', 'digital-signatures'],
+  },
+  {
+    id: 'aes', title: 'AES', category: 'symmetric', release: 1, difficulty: 'Intermediate',
+    status: 'planned', mode: 'computation',
+    summary: 'Follow the round transformations through the AES state matrix.',
+    limitations: 'Round traces are educational. Production-style encryption belongs in an established API with an appropriate mode.',
+    prerequisites: ['Bytes and binary', 'Finite fields'], related: ['block-modes'],
+  },
+  {
+    id: 'ecc', title: 'Elliptic curve cryptography', category: 'asymmetric', release: 1, difficulty: 'Advanced',
+    status: 'planned', mode: 'computation',
+    summary: 'Connect geometric point addition with scalar multiplication over finite fields.',
+    limitations: 'Small curves are for visualisation. Production operations require approved curves and established APIs.',
+    prerequisites: ['Modular inverses', 'Finite fields'], related: ['diffie-hellman', 'digital-signatures'],
+  },
+  {
+    id: 'prime-numbers', title: 'Prime numbers and primality', category: 'foundations', release: 2, difficulty: 'Introductory',
+    status: 'planned', mode: 'computation',
+    summary: 'See how trial division establishes primality for small integers.',
+    limitations: 'The demonstration uses bounded integers and deterministic trial division.',
+    prerequisites: ['Divisibility'], related: ['rsa', 'diffie-hellman'],
+  },
+  {
+    id: 'caesar', title: 'Caesar cipher', category: 'classical', release: 2, difficulty: 'Introductory',
+    status: 'planned', mode: 'computation',
+    summary: 'Explore how shifting an alphabet transforms a message.',
+    limitations: 'Historical cipher with a tiny key space.',
+    prerequisites: ['Remainders'], related: ['prime-numbers'],
+  },
+  {
+    id: 'block-modes', title: 'Block cipher modes', category: 'symmetric', release: 2, difficulty: 'Intermediate',
+    status: 'planned', mode: 'mixed',
+    summary: 'Compare block independence, chaining, counters, and authentication.',
+    limitations: 'ECB is a historical comparison. The lab must identify each mode’s nonce, IV, and integrity requirements.',
+    prerequisites: ['AES blocks', 'Exclusive OR'], related: ['aes', 'image-encryption'],
+  },
+  {
+    id: 'hmac', title: 'HMAC', category: 'integrity', release: 2, difficulty: 'Intermediate',
+    status: 'planned', mode: 'computation',
+    summary: 'Use a shared key to authenticate a message.',
+    limitations: 'This symmetric construction assumes both parties already hold the same key.',
+    prerequisites: ['Hash functions', 'Shared secrets'], related: ['hashing', 'digital-signatures'],
+  },
+  {
+    id: 'digital-signatures', title: 'Digital signatures', category: 'integrity', release: 2, difficulty: 'Intermediate',
+    status: 'planned', mode: 'computation',
+    summary: 'Sign a message and verify it using a public key.',
+    limitations: 'A valid signature binds the message to a signing key. Identity also needs a trusted key binding.',
+    prerequisites: ['Hash functions', 'Public and private keys'], related: ['hashing', 'rsa', 'ecc', 'pki'],
+  },
+  {
+    id: 'pki', title: 'Public key infrastructure', category: 'identity', release: 3, difficulty: 'Intermediate',
+    status: 'planned', mode: 'simulation',
+    summary: 'Examine X.509 certificates, trust anchors, and certificate chain decisions.',
+    limitations: 'A local model uses synthetic certificates and a fictional trust store.',
+    prerequisites: ['Digital signatures', 'Public keys'], related: ['digital-signatures', 'tls'],
+  },
+  {
+    id: 'challenge-response', title: 'Challenge-response authentication', category: 'identity', release: 3, difficulty: 'Intermediate',
+    status: 'planned', mode: 'simulation',
+    summary: 'See how a fresh challenge binds a response to an authentication attempt.',
+    limitations: 'The participants and credentials are synthetic and isolated within the lab.',
+    prerequisites: ['Nonces', 'Message authentication'], related: ['hmac', 'kerberos'],
+  },
+  {
+    id: 'kerberos', title: 'Kerberos', category: 'identity', release: 3, difficulty: 'Advanced',
+    status: 'planned', mode: 'simulation',
+    summary: 'Follow a ticket from initial authentication through service access.',
+    limitations: 'The simulation uses a fictional realm, local actors, and synthetic tickets.',
+    prerequisites: ['Symmetric keys', 'Challenge-response authentication'], related: ['challenge-response', 'pki'],
+  },
+  {
+    id: 'tls', title: 'TLS 1.3 handshake', category: 'communication', release: 3, difficulty: 'Advanced',
+    status: 'planned', mode: 'simulation',
+    summary: 'Trace how a handshake combines key establishment, authentication, and transcript verification.',
+    limitations: 'This protocol model runs locally with synthetic endpoints and keys.',
+    prerequisites: ['Key exchange', 'Digital signatures', 'Certificate chains'], related: ['diffie-hellman', 'pki'],
+  },
+  {
+    id: 'homomorphic-encryption', title: 'Homomorphic encryption', category: 'advanced', release: 4, difficulty: 'Advanced',
+    status: 'planned', mode: 'mixed',
+    summary: 'Explore what it means to compute while data stays encrypted.',
+    limitations: 'Conceptual exercises label simulated values. Real ciphertext evaluation requires a separately validated library and parameters.',
+    prerequisites: ['Modular arithmetic', 'Public-key encryption'], related: ['encrypted-computation', 'rsa'],
+  },
+  {
+    id: 'image-encryption', title: 'Image encryption comparisons', category: 'symmetric', release: 'future', difficulty: 'Intermediate',
+    status: 'planned', mode: 'computation',
+    summary: 'Compare how block encryption modes affect structure in an image.',
+    limitations: 'Use synthetic or locally selected images. Visual appearance alone provides no security guarantee.',
+    prerequisites: ['Image bytes', 'Block cipher modes'], related: ['block-modes'],
+  },
+  {
+    id: 'encrypted-computation', title: 'Computation on encrypted data', category: 'privacy', release: 'future', difficulty: 'Advanced',
+    status: 'planned', mode: 'mixed',
+    summary: 'Follow a computation and identify which participants can see each value.',
+    limitations: 'Learning examples identify whether a result came from simulation or actual encrypted computation.',
+    prerequisites: ['Homomorphic encryption', 'Data and threat models'], related: ['homomorphic-encryption'],
   },
 ];
+
+export const experiments: readonly Experiment[] = definitions.map((experiment) => ({
+  ...experiment,
+  href: `#/${experiment.id}`,
+}));
+
+const featuredIds = new Set(['rsa', 'diffie-hellman', 'hashing']);
+export const featuredExperiments = experiments.filter(({ id }) => featuredIds.has(id));
+
+export const statusLabels = {
+  planned: 'Planned',
+  'engine-ready': 'In development',
+  available: 'Available',
+} as const;
+
+export const modeLabels = {
+  computation: 'Local computation',
+  simulation: 'Local simulation',
+  mixed: 'Computation and simulation',
+} as const;
+
+export function categoryHref(category: CategoryId) {
+  return `#/experiments/${category}`;
+}

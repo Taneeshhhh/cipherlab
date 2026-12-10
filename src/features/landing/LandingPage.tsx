@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { experiments } from '../../app/experiments';
+import { featuredExperiments } from '../../app/experiments';
 import { modPow } from '../../crypto/numberTheory';
 import { HeroAtmosphere } from './HeroAtmosphere';
 import { ResidueDial } from './ResidueDial';
@@ -76,9 +76,10 @@ export function LandingPage() {
       <section className="site-width landing-experiments" aria-labelledby="experiments-title">
         <div className="landing-index-heading">
           <h2 id="experiments-title" ref={experimentHeading} tabIndex={-1}>Experiments</h2>
+          <a className="text-link experiment-index-link" href="#/experiments">Browse the full index</a>
         </div>
         <ul className="landing-index">
-          {experiments.map((experiment) => (
+          {featuredExperiments.map((experiment) => (
             <li key={experiment.id}>
               <a href={experiment.href} aria-labelledby={`${experiment.id}-index-title`}>
                 <span className="landing-index-notation" aria-hidden="true">{experiment.notation}</span>

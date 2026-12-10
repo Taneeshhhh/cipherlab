@@ -74,11 +74,11 @@
   border-radius: 3px;
   background: var(--color-accent);
   color: var(--color-ink);
-  transform: translateY(calc(-100% - 24px));
+  clip-path: inset(50%);
 }
 
 .skip-link:focus {
-  transform: none;
+  clip-path: none;
 }
 
 .site-header,
@@ -184,8 +184,64 @@
 
 .experiment-preview .experiment-preview__status {
   margin-top: 40px;
-  color: var(--color-muted);
+  color: var(--color-accent);
   font-size: 16px;
+}
+
+.experiment-index-link {
+  display: inline-block;
+  margin-top: 1rem;
+}
+
+.preview-category {
+  margin-inline-start: 1.25rem;
+}
+
+.preview-details {
+  max-width: 48rem;
+  margin-top: 2rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.preview-details > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(0, 3fr);
+  gap: 0.5rem 1rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.preview-details dd {
+  color: var(--color-muted);
+}
+
+.preview-related {
+  margin-top: 2.5rem;
+}
+
+.preview-related h2 {
+  font: 400 clamp(1.75rem, 4vw, 2.5rem) / 1.15 var(--font-display);
+}
+
+.preview-related ul {
+  margin-top: 0.625rem;
+}
+
+.preview-related li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding-block: 0.5rem;
+}
+
+.preview-related li span {
+  color: var(--color-muted);
+  font: 400 0.75rem / 1.4 var(--font-mono);
+}
+
+.route-loading {
+  padding-block: 3rem;
 }
 
 @media (max-width: 560px) {
@@ -198,6 +254,7 @@
   .site-nav {
     width: 100%;
     justify-content: space-between;
+    gap: 0.5rem;
   }
 
   .site-nav a {
@@ -206,6 +263,15 @@
 
   .site-footer__inner {
     min-height: 70px;
+  }
+
+  .preview-category {
+    display: block;
+    margin: 0.5rem 0 0;
+  }
+
+  .preview-details > div {
+    grid-template-columns: 1fr;
   }
 }
 
