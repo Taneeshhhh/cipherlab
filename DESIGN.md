@@ -4,31 +4,34 @@ CipherLab is an experimental scientific publication built around interactive mat
 
 ## Shared design system
 
-| Token | Value | Role |
+| Role | Dark | Light |
 | --- | --- | --- |
-| Ink | `#010001` | Main background and clear space around figures |
-| Petrol | `#133336` | Full-width teaching sections and selected surfaces |
-| Deep teal | `#285F6B` | Secondary accents and hover surfaces |
-| Teal | `#367D8A` | Illustrated geometry and emphasis rules |
-| Paper | `#FFFFFF` | Primary reading and display text |
-| Muted | `#AEC1C2` | Supporting text and numeric labels |
-| Accent | `#9AC2C7` | Active residues, focus, links, and measured results |
-| Control | `#608286` | Controls and slider tracks |
-| Rule | `#29474B` | Decorative division lines |
+| Ground | `#010001` | `#F4F8FA` |
+| Teaching surface | `#133336` | `#E0EBEF` |
+| Hover surface | `#285F6B` | `#C9DFE5` |
+| Scientific geometry | `#367D8A` | `#367D8A` |
+| Primary text | `#FFFFFF` | `#133336` |
+| Supporting text | `#AEC1C2` | `#405D63` |
+| Links, focus and active marks | `#9AC2C7` | `#215B68` |
+| Controls and slider tracks | `#608286` | `#64868E` |
+| Editorial rules | `#29474B` | `#B8D4DB` |
 
 - Set the main display line in locally bundled Source Sans 3 at a bold weight. Pair it with Instrument Serif for editorial response lines and story headings. Use Source Sans 3 for body text and IBM Plex Mono for values and technical annotations. Use responsive `clamp()` scales and let content establish line breaks at narrow widths.
-- Use the ink background as space. Change the full section surface when the lesson changes. Use alignment, restrained rules, and figure captions to organize content.
+- Use ground as open space. Change the full section surface when the lesson changes. Use alignment, restrained rules, and numbered figure captions to organize content. Light mode uses stronger petrol reading ink and pale rules on cool paper. Canvas pigments and opacity are chosen separately.
 - The derived shades provide readable text and visible focus on ink and petrol. Pair semantic states with wording, indicators, or shape. Give controls at least a 44 px target and keep long values legible when reflowed.
+- A theme change cross-fades the palette for 280 ms through a temporary root class, then restores the page's normal transitions. Readers who prefer reduced motion get the instant swap, and the toggle stays a 44 px control with its own label and system or stored preference behind it.
 
 ## Landing sequence
 
-1. **Opening and live figure.** The heading and modular dial share one composition. The Canvas draws binary digits and mathematical glyphs that settle toward a formation derived from the nonzero powers of 3 modulo 17. The 2.55-second opening yields to sparse ambient movement. The SVG, equation, and HTML controls reflect the actual calculation and are usable throughout.
+1. **Opening and live figure.** Stacked Source Sans lines lead into an italic Instrument Serif line. The typographic composition sits asymmetrically beside the live SVG. The canvas draws binary digits and mathematical glyphs that settle toward a scaffold derived from powers of 3 modulo 17. The 2.55-second opening yields to sparse ambient movement. Text, SVG and controls keep stable positions and are usable throughout.
 2. **Worked step.** A full-width petrol section follows the initial dial step from multiplication to reduction. Equations align as the reader scrolls on browsers with native view timelines. The same formulas are readable with static presentation. Native page scrolling and focus remain available.
 3. **Experiment index.** A large title anchors a compact featured list of RSA, Diffie–Hellman, and SHA-256. Each row uses a brief description and mathematical notation. The full index is available from the header and the landing collection.
 
+The circular SVG seal marks the experiment action. A typographic marquee separates the live instrument and the worked example. The folio numbers identify the two sections in that reading order. Both loops stop when they leave the viewport, when the tab is hidden, or when the reader pauses motion. Reduced motion displays both marks statically.
+
 The scene label identifies the Canvas as an ambient illustration. The dial is labeled “Computed live.” Never use decorative particle positions to report a value. The current SVG residue, textual equation, and accessibility announcement are derived from the same result.
 
-The Canvas uses 48 particles on narrow screens, 64 on detected modest hardware, and up to 112 elsewhere. Cap device pixel ratio and throttle ambient paints. Pause rendering when offscreen or hidden, and allow people to pause or resume it. Reduced motion omits the animated opening and scroll transforms and draws a still background. Avoid persistent decorative motion on lab pages.
+The canvas uses 44 particles on narrow screens, 64 on detected modest hardware, and up to 112 elsewhere. Device pixel ratio is capped. Ambient drawing targets 18 frames per second on narrow or low-concurrency devices and 24 elsewhere. Pointer parallax is available for a fine mouse pointer on the larger layout. Reduced motion draws a still background and omits scroll transforms.
 
 ## Lab inheritance
 
@@ -38,7 +41,7 @@ The Canvas uses 48 particles on narrow screens, 64 on detected modest hardware, 
 | Diffie–Hellman | Two participant areas around a public channel, stacked on mobile | Show public-value exchange followed by independent derivation. Send only public values across the visual channel. |
 | SHA-256 | Two message editors above their digests and a 16×16 comparison | Encode changed bits with color and shape and provide the Hamming distance and per-byte text breakdown. |
 
-Use the same dark tokens, accessible inputs, monospace values, and responsive editorial headings across the labs. Keep calculated state prominent. Give diagrams equivalent text and keep screen-reader announcements tied to meaningful changes. Let laboratory layouts reflow around their own calculations and preserve keyboard access when simplifying on mobile.
+Use both semantic palettes across the labs. The beginner strip doubles as an article byline carrying the stable experiment identifier and execution mode. Give numbered figures explanatory captions, and use the research references as numbered technical notes. Keep calculated state prominent. ECC briefly marks the actual result coordinate on change. The text result updates immediately and reduced motion omits the animation.
 
 ## Growing collection
 
@@ -48,4 +51,4 @@ Use **Planned**, **In development**, and **Available** consistently. Category li
 
 ## Learning levels
 
-Present **Intuition**, **Mathematics**, and **Research** as an ordered reading sequence under Study notes. On wide screens the level title sits in a narrow column beside the text. On mobile it sits above the text. In the available labs, keep the calculations and controls ahead of the study notes. Keep example inputs in monospace and derive worked results from the laboratory engine. A preview keeps its status message above any notes so learners can distinguish reading material from a running experiment.
+Present **Intuition**, **Mathematics**, and **Research** as a sequence of native disclosures under Study notes. Keep intuition open on first view. Keep examples, formulas, and technical references one deliberate interaction away. Display the lab controls ahead of study notes while keeping the optional first exercise in the beginner strip.

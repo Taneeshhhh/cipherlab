@@ -139,7 +139,7 @@ test('opens the core labs and keeps focus on the new page', async ({ page }) => 
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Diffie–Hellman', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'CipherLab home' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Cryptography');
+  await expect(page.getByRole('heading', { name: 'Math. Trust. Secrets.' })).toBeVisible();
 });
 
 test('beginners can navigate the path, record progress and open glossary entries', async ({ page }) => {
@@ -241,7 +241,10 @@ test('opening animation leaves the dial live and pauses after scrolling offscree
   await page.goto(url);
 
   const atmosphere = page.locator('.hero-atmosphere');
+  const ring = page.locator('.orbit-seal-lettering');
+  const marquee = page.locator('.marquee-track');
   await expect(atmosphere).toHaveAttribute('data-phase', 'opening');
+  await expect(ring).toHaveCSS('animation-play-state', 'running');
   await page.getByRole('button', { name: 'Next step' }).click();
   await expect(page.getByRole('slider', { name: 'Exponent' })).toHaveValue('5');
   await expect(atmosphere).toHaveAttribute('data-phase', 'opening');
@@ -249,15 +252,86 @@ test('opening animation leaves the dial live and pauses after scrolling offscree
 
   await page.getByRole('button', { name: 'Pause motion' }).click();
   await expect(atmosphere).toHaveAttribute('data-running', 'false');
+  await expect(ring).toHaveCSS('animation-play-state', 'paused');
+  await expect(marquee).toHaveCSS('animation-play-state', 'paused');
   await page.getByRole('button', { name: 'Resume motion' }).click();
   await expect(atmosphere).toHaveAttribute('data-running', 'true');
+  await page.locator('.landing-marquee').scrollIntoViewIfNeeded();
+  await expect(marquee).toHaveCSS('animation-play-state', 'running');
 
   const equation = page.locator('.proof-row-reduce p');
   const beforeScroll = await equation.evaluate((element) => getComputedStyle(element).transform);
   await page.getByRole('button', { name: 'Explore experiments' }).click();
   await expect(atmosphere).toHaveAttribute('data-running', 'false');
+  await expect(ring).toHaveCSS('animation-play-state', 'paused');
+  await expect(marquee).toHaveCSS('animation-play-state', 'paused');
   await expect(page.getByRole('heading', { name: 'Experiments' })).toBeFocused();
   await expect.poll(() => equation.evaluate((element) => getComputedStyle(element).transform)).not.toBe(beforeScroll);
+});
+
+test('the theme follows the system until a manual selection and keeps that choice across routes and reloads', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto(url);
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(root).toHaveCSS('background-color', 'rgb(244, 248, 250)');
+  await expect(page.locator('.orbit-seal-lettering')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.marquee-track')).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Switch to light theme' }).press('Space');
+  await page.getByRole('link', { name: 'Index', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Experiment index' })).toBeVisible();
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#F4F8FA');
+  await page.getByRole('button', { name: 'Switch to dark theme' }).press('Enter');
+  await expect(root).toHaveCSS('background-color', 'rgb(1, 0, 1)');
+});
+
+test('theme changes cross-fade briefly and reduced motion swaps instantly', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
+  await page.goto(url);
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+
+  await page.getByRole('button', { name: 'Switch to light theme' }).press('Enter');
+  await expect(root).toHaveClass(/theme-transition/);
+  await expect(root).toHaveCSS('background-color', 'rgb(244, 248, 250)');
+  await expect(root).toHaveCSS('transition-duration', '0.28s');
+  await expect.poll(
+    () => root.evaluate((element) => element.classList.contains('theme-transition')),
+    { timeout: 4_000 },
+  ).toBe(false);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: 'Switch to dark theme' }).press('Enter');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  expect(await root.evaluate((element) => element.classList.contains('theme-transition'))).toBe(false);
+});
+
+test('both palettes retain readable text, focus accents, and control outlines on teaching surfaces', async ({ page }) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto(`${url}#/ecc`);
+    await expect(page.getByRole('heading', { name: 'Elliptic curve cryptography' })).toBeVisible();
+    const failures = await page.evaluate(() => {
+      const css = getComputedStyle(document.documentElement);
+      const luminance = (token: string) => {
+        const hex = css.getPropertyValue(`--color-${token}`).trim();
+        const rgb = [1, 3, 5].map((index) => Number.parseInt(hex.slice(index, index + 2), 16) / 255);
+        const [red, green, blue] = rgb.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+      };
+      return ['ink', 'petrol'].flatMap((surface) => ['paper', 'muted', 'accent', 'error', 'control']
+        .filter((token) => {
+          const pair = [luminance(surface), luminance(token)];
+          const ratio = (Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05);
+          return !(ratio >= (token === 'control' ? 3 : 4.5));
+        }).map((token) => `${token} on ${surface}`));
+    });
+    expect(failures, colorScheme).toEqual([]);
+  }
 });
 
 test('RSA generates a key, traces numeric encryption and decryption, and invalidates edited inputs', async ({ page }) => {

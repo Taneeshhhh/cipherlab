@@ -23,6 +23,33 @@
   font-synthesis: none;
   --site-gutter: clamp(20px, 4.5vw, 72px);
   --site-max: 1440px;
+  --color-error: #ffc0ae;
+  --color-instrument: color-mix(in srgb, var(--color-ink) 89%, transparent);
+  --scene-primary: #367d8a;
+  --scene-secondary: #285f6b;
+  --scene-depth: #23535d;
+  --scene-highlight: #aecfd4;
+  --scene-opacity: 1;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-ink: #f4f8fa;
+  --color-paper: #133336;
+  --color-petrol: #e0ebef;
+  --color-teal-deep: #c9dfe5;
+  --color-teal: #367d8a;
+  --color-muted: #405d63;
+  --color-accent: #215b68;
+  --color-rule: #b8d4db;
+  --color-control: #64868e;
+  --color-error: #943726;
+  --color-instrument: color-mix(in srgb, var(--color-ink) 94%, transparent);
+  --scene-primary: #2c6d7d;
+  --scene-secondary: #6799a5;
+  --scene-depth: #88b1bb;
+  --scene-highlight: #356a78;
+  --scene-opacity: 0.78;
 }
 
 ::selection {
@@ -123,6 +150,25 @@
   align-items: center;
   gap: clamp(16px, 3.3vw, 44px);
 }
+
+.theme-toggle {
+  display: inline-flex;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin-inline-start: auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding-inline: 0.65rem;
+  border: 1px solid var(--color-rule);
+  color: var(--color-accent);
+  font: 500 0.75rem / 1 var(--font-mono);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.theme-toggle:hover { border-color: var(--color-control); background: var(--color-petrol); }
 
 .site-nav a {
   display: inline-flex;
@@ -244,7 +290,7 @@
   padding-block: 3rem;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 670px) {
   .site-header__inner {
     flex-wrap: wrap;
     gap: 0 18px;
@@ -252,7 +298,7 @@
   }
 
   .site-nav {
-    width: 100%;
+    flex: 1 0 100%;
     justify-content: space-between;
     gap: 0.5rem;
   }
@@ -275,8 +321,21 @@
   }
 }
 
+/* Scoped palette cross-fade: the root class only exists while a theme change settles. */
+@media (prefers-reduced-motion: no-preference) {
+  :root.theme-transition,
+  :root.theme-transition *,
+  :root.theme-transition *::before,
+  :root.theme-transition *::after {
+    transition-property: background-color, border-color, color, fill, stroke, outline-color, box-shadow !important;
+    transition-duration: 280ms !important;
+    transition-timing-function: ease !important;
+    transition-delay: 0s !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .site-nav a {
+  .site-nav a, .theme-toggle {
     transition: none;
   }
 }

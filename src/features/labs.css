@@ -98,7 +98,14 @@ select.lab-field {
 }
 
 .lab-error {
-  color: #ffc0ae;
+  color: var(--color-error);
+}
+
+.figure-number {
+  margin-inline-end: 0.65em;
+  color: var(--color-accent);
+  font: 550 0.75rem / 1.4 var(--font-mono);
+  white-space: nowrap;
 }
 
 .lab-note {

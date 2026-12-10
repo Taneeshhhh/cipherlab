@@ -1,4 +1,5 @@
 import { useId, type MouseEvent } from 'react';
+import { FigureCaption } from '../../components/ui/FigureCaption';
 import { realPoint, type Addition, type Curve, type Point } from '../../crypto/ellipticCurve';
 
 const realX = (x: number) => 240 + x * 38;
@@ -76,7 +77,7 @@ export function RealPlot({ curve, p, q, r, line, reflect, pick }: {
               x2={realX(p.x + direction)} y2={realY(intercept + line.slope * (p.x + direction))} />;
           })()}
           {r && (intersection || (reflect && p)) && <line className="curve-reflect" x1={realX(r.x)} x2={realX(r.x)} y1={realY(r.y)} y2={realY(-r.y)} />}
-          {markers.map(([point, name]) => point && <g key={name} className={name === 'R' ? 'curve-result' : 'curve-marker'}>
+          {markers.map(([point, name]) => point && <g key={name === 'R' ? formatPoint(point) : name} className={name === 'R' ? 'curve-result' : 'curve-marker'}>
             <circle cx={realX(point.x)} cy={realY(point.y)} r={name === '−R' ? 3 : 4.5} />
             <text x={realX(point.x) + (name === '−R' ? -23 : 9)} y={realY(point.y) + (name === 'Q' ? 18 : -8)}>{name}</text>
           </g>)}
@@ -84,7 +85,7 @@ export function RealPlot({ curve, p, q, r, line, reflect, pick }: {
         <text x="452" y={realY(0) + 4}>x</text><text x={realX(0) + 7} y="19">y</text>
         {[-4, -2, 2, 4].map((value) => <text key={value} x={realX(value)} y="386" textAnchor="middle">{value}</text>)}
       </svg>
-      <figcaption>Real coordinates. Click the plot to set the chosen point, or use the coordinate controls.</figcaption>
+      <FigureCaption number={1}>Real coordinates. Click the plot to set the chosen point, or use the coordinate controls.</FigureCaption>
     </figure>
   );
 }
@@ -112,12 +113,12 @@ export function FieldPlot({ prime, points, p, q, r }: {
         </g>)}
         <text x="431" y="386">x</text><text x="45" y="16">y</text>
         {points.map((point) => <circle className="curve-dot" key={formatPoint(point)} cx={x(point.x)} cy={y(point.y)} r={max > 45 ? 2.2 : 3.4} />)}
-        {marks.map(([point, name], index) => point && <g key={name} className={name === 'R' ? 'curve-result' : 'curve-marker'}>
+        {marks.map(([point, name], index) => point && <g key={name === 'R' ? formatPoint(point) : name} className={name === 'R' ? 'curve-result' : 'curve-marker'}>
           <circle cx={x(point.x)} cy={y(point.y)} r={9 - index * 2} fill="none" />
           <text x={x(point.x) + 13} y={y(point.y) - 9 + index * 13}>{name}</text>
         </g>)}
       </svg>
-      <figcaption>{points.length} affine points plus the identity ∞, which has no grid coordinate.</figcaption>
+      <FigureCaption number={2}>{points.length} affine points plus the identity ∞, which has no grid coordinate.</FigureCaption>
     </figure>
   );
 }

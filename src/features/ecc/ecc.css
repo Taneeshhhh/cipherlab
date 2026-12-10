@@ -27,6 +27,17 @@
 .curve-reflect { stroke: var(--color-accent); stroke-dasharray: 2 3; }
 .curve-marker circle { stroke: var(--color-paper); stroke-width: 1.4; }
 .curve-result circle { stroke: var(--color-accent); stroke-width: 2.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .curve-result circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: curve-result-appear 280ms ease-out both;
+  }
+  @keyframes curve-result-appear {
+    from { transform: scale(1.7); opacity: 0.45; }
+    to { transform: scale(1); opacity: 1; }
+  }
+}
 .curve-marker circle:not([fill]), .curve-result circle:not([fill]) { fill: var(--color-ink); }
 .curve-dot { fill: var(--color-teal); }
 .curve-figure svg .curve-marker text,

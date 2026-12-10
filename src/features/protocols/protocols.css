@@ -104,7 +104,7 @@
 .sequence-inspector dt { font-weight: 650; }
 .sequence-inspector dd { color: var(--color-muted); }
 .sequence-outcome { width: fit-content; border: 1px solid currentColor; padding: 0.2rem 0.55rem; color: var(--color-accent); font-family: var(--font-mono); }
-.sequence-outcome[data-outcome='rejected'] { color: #ffc0ae; }
+.sequence-outcome[data-outcome='rejected'] { color: var(--color-error); }
 
 .certificate-exhibit { padding-block: 1.25rem; border-bottom: 1px solid var(--color-rule); }
 .certificate-exhibit figcaption { margin-bottom: 0.6rem; color: var(--color-accent); font: 0.85rem / 1.4 var(--font-mono); }

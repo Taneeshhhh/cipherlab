@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FigureCaption } from '../../components/ui/FigureCaption';
 import { decodeHex, mixCoefficients, multiplyAesBytes, traceAes128, type AesFrame, type RoundOperation } from '../../crypto/aes';
 import { bytesToHex } from '../../crypto/hashing';
 import { LearningNotes } from '../learning/LearningNotes';
@@ -45,7 +46,8 @@ function cellCalculation(frame: AesFrame, previous: Uint8Array, key: Uint8Array,
   }
 }
 
-function StateMatrix({ title, state, marks, onSelect }: {
+function StateMatrix({ number, title, state, marks, onSelect }: {
+  number: number;
   title: string;
   state: Uint8Array;
   marks: readonly number[];
@@ -53,7 +55,7 @@ function StateMatrix({ title, state, marks, onSelect }: {
 }) {
   return (
     <figure className="aes-state">
-      <figcaption>{title}</figcaption>
+      <FigureCaption number={number}>{title}</FigureCaption>
       <table aria-label={title}>
         <tbody>
           {[0, 1, 2, 3].map((row) => (
@@ -112,9 +114,9 @@ function RoundExplorer({ trace }: { trace: ReturnType<typeof traceAes128> }) {
       </div>
       <p className="lab-note">{operationNotes[frame.operation]}</p>
       <div className="aes-state-pair">
-        {position > 0 && <StateMatrix title="Before operation" state={previous} marks={previousMarks} />}
-        <StateMatrix title={position === 0 ? 'Input state' : 'After operation'} state={frame.state} marks={[selected]} onSelect={setSelected} />
-        {frame.operation === 'AddRoundKey' && <StateMatrix title="Round key" state={workingKey} marks={[selected]} />}
+        {position > 0 && <StateMatrix number={1} title="Before operation" state={previous} marks={previousMarks} />}
+        <StateMatrix number={position === 0 ? 1 : 2} title={position === 0 ? 'Input state' : 'After operation'} state={frame.state} marks={[selected]} onSelect={setSelected} />
+        {frame.operation === 'AddRoundKey' && <StateMatrix number={3} title="Round key" state={workingKey} marks={[selected]} />}
       </div>
       <div className="workbench-step" role="status">
         <p className="workbench-step-index">Round {frame.round} · {frame.operation} · step {position + 1} of {trace.frames.length}</p>

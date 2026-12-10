@@ -72,7 +72,7 @@
   font-family: var(--font-mono);
 }
 .integrity-verdict[data-valid='true'] { border-color: var(--color-accent); color: var(--color-accent); }
-.integrity-verdict[data-valid='false'] { border-color: #ffc0ae; color: #ffc0ae; }
+.integrity-verdict[data-valid='false'] { border-color: var(--color-error); color: var(--color-error); }
 
 .integrity-guide dl { margin-block: 1.15rem; border-top: 1px solid var(--color-rule); }
 .integrity-guide dl > div {

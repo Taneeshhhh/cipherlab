@@ -61,7 +61,7 @@ export function ResidueDial() {
     <figure className="residue-dial" aria-labelledby={headingId}>
       <div className="residue-header">
         <h2 id={headingId}>The modular dial</h2>
-        <span>Computed live</span>
+        <span>Fig. 1 · Computed live</span>
       </div>
 
       <div className="residue-plot">

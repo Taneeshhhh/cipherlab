@@ -1,19 +1,38 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { featuredExperiments } from '../../app/experiments';
 import { modPow } from '../../crypto/numberTheory';
 import { HeroAtmosphere } from './HeroAtmosphere';
 import { ResidueDial } from './ResidueDial';
 import { residueExample } from './residueExample';
+import { useSceneVisibility } from './useSceneVisibility';
 import './landing.css';
 
 const { base, modulus, initialExponent } = residueExample;
 const previous = modPow(base, BigInt(initialExponent - 1), modulus);
 const product = previous * base;
 const remainder = product % modulus;
+const runningLabels = ['Public-key encryption', 'Modular arithmetic', 'Digital signatures', 'Elliptic curves', 'Encrypted computation'];
+
+function OrbitSeal() {
+  const orbit = useId();
+  return (
+    <svg className="orbit-seal" viewBox="0 0 112 112" aria-hidden="true">
+      <defs><path id={orbit} d="M56 56m0-43a43 43 0 1 1 0 86a43 43 0 1 1 0-86" /></defs>
+      <g className="orbit-seal-lettering">
+        <text><textPath href={`#${orbit}`} textLength="264" lengthAdjust="spacing">Explore · Experiment · Understand · </textPath></text>
+      </g>
+      <path className="orbit-seal-arrow" d="M42 70l28-28M45 42h25v25" />
+    </svg>
+  );
+}
 
 export function LandingPage() {
   const experimentHeading = useRef<HTMLHeadingElement>(null);
   const dial = useRef<HTMLDivElement>(null);
+  const hero = useRef<HTMLElement>(null);
+  const marquee = useRef<HTMLDivElement>(null);
+  const heroVisible = useSceneVisibility(hero);
+  const marqueeVisible = useSceneVisibility(marquee);
   const [motionPaused, setMotionPaused] = useState(false);
 
   function revealExperiments() {
@@ -23,22 +42,22 @@ export function LandingPage() {
   }
 
   return (
-    <div className="landing">
-      <section className="landing-hero" aria-labelledby="landing-title">
+    <div className="landing" data-paused={motionPaused}>
+      <section className="landing-hero" aria-labelledby="landing-title" ref={hero} data-in-view={heroVisible}>
         <HeroAtmosphere target={dial} paused={motionPaused} />
         <div className="site-width landing-hero-layout">
           <div className="landing-intro">
-            <p className="landing-kicker">An interactive cryptography publication</p>
-            <h1 id="landing-title"><span>Cryptography</span>{' '}<em>in motion.</em></h1>
+            <p className="landing-kicker">An interactive atlas of cryptography</p>
+            <h1 id="landing-title"><span>Math.</span>{' '}<span>Trust.</span>{' '}<em>Secrets.</em></h1>
             <p className="landing-deck">
-              Trace the math behind encryption, shared secrets, and hashing. Start with one number and follow where it goes.
+              Follow one number through encryption, shared secrets, and hashing.
             </p>
-            <button className="landing-cta" type="button" onClick={revealExperiments}>
-              Explore experiments
-              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
-                <path d="M10 4v12m-5-5 5 5 5-5" />
-              </svg>
-            </button>
+            <div className="landing-entry">
+              <button className="landing-cta" type="button" onClick={revealExperiments}>
+                <OrbitSeal /><span>Explore experiments</span>
+              </button>
+              <a className="text-link landing-learn" href="#/learn">Start learning</a>
+            </div>
           </div>
 
           <div className="landing-figure" ref={dial}>
@@ -54,9 +73,18 @@ export function LandingPage() {
         </div>
       </section>
 
+      <div className="landing-marquee" data-in-view={marqueeVisible} ref={marquee} aria-hidden="true">
+        <div className="marquee-track">
+          {[0, 1].map((copy) => <div key={copy} className="marquee-strip">
+            {runningLabels.map((label) => <span key={label}>{label}</span>)}
+          </div>)}
+        </div>
+      </div>
+
       <section className="landing-proof" aria-labelledby="proof-title">
         <div className="site-width landing-proof-layout">
           <div className="landing-proof-intro">
+            <p className="landing-folio"><span aria-hidden="true">01</span> Worked example</p>
             <h2 id="proof-title">One rule.<br />A whole orbit.</h2>
             <p>Every step multiplies the current residue by {base.toString()} and keeps the remainder after division by {modulus.toString()}. That remainder becomes the next point on the dial.</p>
           </div>
@@ -75,6 +103,7 @@ export function LandingPage() {
 
       <section className="site-width landing-experiments" aria-labelledby="experiments-title">
         <div className="landing-index-heading">
+          <p className="landing-folio"><span aria-hidden="true">02</span> Collection</p>
           <h2 id="experiments-title" ref={experimentHeading} tabIndex={-1}>Experiments</h2>
           <a className="text-link experiment-index-link" href="#/experiments">Browse the full index</a>
         </div>

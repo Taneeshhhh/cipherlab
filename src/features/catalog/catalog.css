@@ -19,6 +19,15 @@
   font-size: clamp(1.05rem, 1.9vw, 1.35rem);
 }
 
+.catalog-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.55fr);
+  gap: 0.85rem 2rem;
+  align-items: end;
+}
+
+.catalog-heading .catalog-result-count { margin-top: 0.65rem; font-size: 1rem; }
+
 .catalog-layout {
   display: grid;
   grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
@@ -115,6 +124,7 @@
 }
 
 @media (max-width: 700px) {
+  .catalog-deck { grid-template-columns: minmax(0, 1fr); }
   .catalog-layout {
     grid-template-columns: minmax(0, 1fr);
   }

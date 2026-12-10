@@ -1,3 +1,4 @@
+import { FigureCaption } from '../../components/ui/FigureCaption';
 import { certificateFixture, certificateSequence, type CertificateScenario } from '../../protocols/certificateTrust';
 import { ProtocolLab, type ProtocolLesson } from './ProtocolLab';
 
@@ -18,7 +19,7 @@ const lesson: ProtocolLesson<CertificateScenario> = {
     const { root, issuing, leaf, trustedRoots } = certificateFixture(scenario);
     return (
       <figure className="certificate-exhibit">
-        <figcaption>Certificate hierarchy</figcaption>
+        <FigureCaption number={1}>Certificate hierarchy</FigureCaption>
         <ol>
           <li><strong>{root.subject}</strong><span>{trustedRoots.length ? 'Verifier trust store' : 'Absent from verifier trust store'}</span></li>
           <li><strong>{issuing.subject}</strong><span>Intermediate · signed by root</span></li>

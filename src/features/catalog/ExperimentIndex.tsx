@@ -17,10 +17,12 @@ export default function ExperimentIndex({ activeCategory }: { activeCategory?: C
     <div className="site-width catalog">
       <header className="catalog-heading">
         <h1>Experiment index</h1>
-        <p>Explore the mathematics, algorithms, and protocols behind cryptography and privacy-preserving computing.</p>
-        <div className="lab-field catalog-search">
-          <label htmlFor="experiment-search">Search experiments</label>
-          <input type="search" id="experiment-search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} />
+        <div className="catalog-deck">
+          <p>Explore the mathematics, algorithms, and protocols behind cryptography and privacy-preserving computing.</p>
+          <div className="lab-field catalog-search">
+            <label htmlFor="experiment-search">Search experiments</label>
+            <input type="search" id="experiment-search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} />
+          </div>
         </div>
         {query.trim() && <p className="lab-note catalog-result-count" role="status">{matches.length} {matches.length === 1 ? 'experiment' : 'experiments'} found.</p>}
       </header>

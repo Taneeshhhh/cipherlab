@@ -3,7 +3,7 @@ import { learningLevels, type LearningContent } from './content';
 import { glossary, lessonGuides, researchContext } from './lessonGuide';
 import './learning.css';
 
-type LearningRoute = { id: string; prerequisites: readonly { href: string; title: string }[] };
+type LearningRoute = { id: string; format: string; prerequisites: readonly { href: string; title: string }[] };
 export const LearningContext = createContext<LearningRoute | undefined>(undefined);
 
 function Vocabulary({ terms }: { terms: readonly string[] }) {
@@ -19,7 +19,10 @@ export function LearningStart() {
   return (
     <aside className="site-width learning-start" aria-label="Beginner guide">
       <details>
-        <summary>Start here</summary>
+        <summary>
+          <span>Start here</span>
+          <span className="lab-edition">Exp. {route.id} <span>· {route.format}</span></span>
+        </summary>
         <div className="learning-start-body">
           <div><p>{guide.analogy}</p><p className="learning-action"><strong>Try it</strong>{guide.action}</p></div>
           <Vocabulary terms={guide.terms} />
@@ -91,12 +94,12 @@ export function LearningNotes({ content }: { content: LearningContent }) {
                 <h4>Further reading</h4>
               </>}
               {(references || (level === 'Research' && guide?.reference)) && (
-                <ul className="learning-references">
+                <ol className="learning-references">
                   {level === 'Research' && guide?.reference && <li><a className="text-link" href={guide.reference.href}>{guide.reference.title}</a></li>}
                   {references?.map(({ title, href }) => (
                     <li key={href}><a className="text-link" href={href} rel="noreferrer">{title}</a></li>
                   ))}
-                </ul>
+                </ol>
               )}
             </div>
           </details>

@@ -1,4 +1,5 @@
 import { featuredExperiments } from '../../app/experiments';
+import { ThemeToggle } from './ThemeToggle';
 
 interface SiteHeaderProps {
   route: string;
@@ -17,6 +18,7 @@ export function SiteHeader({ route, inCatalog }: SiteHeaderProps) {
           </svg>
           <span>CipherLab</span>
         </a>
+        <ThemeToggle />
         <nav className="site-nav" aria-label="Laboratories">
           {featuredExperiments.map((experiment) => (
             <a

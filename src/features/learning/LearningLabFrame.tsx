@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { experiments, type Experiment } from '../../app/experiments';
+import { experiments, modeLabels, type Experiment } from '../../app/experiments';
 import { LearningContext, LearningStart } from './LearningNotes';
 import { lessonGuides } from './lessonGuide';
 
@@ -8,7 +8,7 @@ export default function LearningLabFrame({ experiment, children }: { experiment:
     const entry = experiments.find((item) => item.id === id && item.status === 'available');
     return entry ? [{ title: entry.title, href: entry.href }] : [];
   });
-  return <LearningContext.Provider value={{ id: experiment.id, prerequisites }}>
+  return <LearningContext.Provider value={{ id: experiment.id, format: modeLabels[experiment.mode], prerequisites }}>
     <LearningStart />
     {children}
   </LearningContext.Provider>;

@@ -1,6 +1,6 @@
 # CipherLab implementation plan
 
-**Status:** Phase 5 is complete on 10 December 2026. All 20 available labs have layered study notes. The ten-step beginner path, searchable glossary, and experiment search are available.
+**Status:** Phase 6 is complete and committed. The landing, index, and 20 available labs share the revised editorial design and independently tuned light and dark palettes, and theme changes cross-fade without affecting reduced-motion readers.
 
 ## Repository and environment
 
@@ -113,6 +113,15 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 - Each available lab has a beginner guide with definitions and a first interaction. The existing lab notes gain collapsible Intuition, Mathematics, and Research uses, with worked examples, pseudocode, history and applications, limitations, references, prerequisite links, and a short knowledge check. The math notes connect to the live controls and intermediate steps already available in each lab.
 - The `#/learn` path starts with information protection and finishes with encrypted computation. Optional progress records only manually marked step numbers in browser storage, with an in-memory fallback. The `#/glossary` page provides searchable definitions with lab links. The experiment index uses category-scoped text matching across titles, summaries, notation, and terminology. The landing bundle continues to lazy-load educational content.
 - Verified the production build, TypeScript, 97 Vitest tests, and 25 Edge Playwright tests. Browser tests exercise keyboard navigation, focus movement, native disclosure controls, progress across reloads and both searches. A production smoke check opened all 20 labs and verified the three levels and knowledge checks. Inspected desktop and mobile screenshots and checked reflow down to 320 px.
+
+### Phase 6 cinematic motion and editorial polish
+
+- The landing pairs a theme-aware particle field and computed modular scaffold with the live dial, an SVG text-path seal, a marquee divider, and scroll-aligned worked equations. The canvas, seal, and marquee suspend when offscreen or hidden. Native scrolling, pause controls, and reduced-motion behavior remain available.
+- Both themes use the same semantic roles for reading, mathematical state, controls, focus, and errors. A pre-paint preference check follows the system until a manual selection. The choice persists locally. Experiment identifiers, numbered scientific figures, and research references give the article pages a consistent reading structure.
+- Edge audits covered the landing, index, and representative ECC, TLS, and Paillier labs in both themes at desktop, tablet, and mobile widths. Reflow was checked down to 320 px. Scroll-aligned equations use native view timelines and remain static where unsupported. Ambient frame rates are intentional targets.
+- A theme change cross-fades the palette for 280 ms through a temporary `theme-transition` root class that is removed after the swap. The class is only added when motion is allowed, so reduced-motion readers keep the instant swap and no global transition stays behind. Edge Playwright coverage asserts the fading path, the 280 ms duration, the class cleanup, and the instant reduced-motion path.
+- The phase closed with the TypeScript check, 97 Vitest tests, the full Edge Playwright suite, and a production build. Local development and production audit commands are in [README.md](README.md).
+- Remaining limitations: numbered figure captions currently appear in the ECC, PKI, and AES laboratories, while the other labs keep captions as plain explanatory text. Screenshot captures were inspected during the phase but are not stored in the repository. Sustained frame timing on physical mobile hardware is still unmeasured.
 
 ### Reuse patterns and extraction points
 

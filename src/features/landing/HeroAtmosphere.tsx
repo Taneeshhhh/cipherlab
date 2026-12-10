@@ -4,12 +4,13 @@ import { residueExample } from './residueExample';
 
 const openingDuration = 2_550;
 const fullTurn = Math.PI * 2;
-const glyphs = ['0', '1', '+', '⊕', '≡', 'φ', 'xⁿ', 'gᵏ', 'mod', '17', '0x', '∴', '01', '·'];
-const ink = ['#367D8A', '#285F6B', '#133336', '#FFFFFF'];
+const glyphs = ['0', '1', '⊕', '≡', 'φ', 'λ', 'xⁿ', 'gᵏ', 'mod', '17', '0x', '61', '53', '256', '3233'];
+const pigmentTokens = ['--scene-primary', '--scene-secondary', '--scene-depth', '--scene-highlight'];
 const { base, modulus } = residueExample;
 const cycle = Array.from({ length: Number(modulus - 1n) }, (_, exponent) => (
   Number(modPow(base, BigInt(exponent), modulus))
 ));
+const orbit = [...cycle, cycle[0]];
 
 function clamp(value: number) {
   return Math.max(0, Math.min(1, value));
@@ -31,7 +32,7 @@ function makeParticles() {
     radius: 1.23 + next() * 0.94,
     delay: next() * 520,
     phase: next() * fullTurn,
-    color: index % 15 === 0 ? ink[3] : ink[index % 3],
+    pigment: index % 11 === 0 ? 3 : index % 3,
     mark: index % 5 === 0,
   }));
 }
@@ -71,6 +72,15 @@ export function HeroAtmosphere({ target, paused = false }: HeroAtmosphereProps) 
     let previousPaint = -Infinity;
     let visible = !('IntersectionObserver' in window);
     let userPaused = false;
+    let pigments: string[] = [];
+    let sceneOpacity = 1;
+
+    function readPalette() {
+      const theme = getComputedStyle(document.documentElement);
+      pigments = pigmentTokens.map((token) => theme.getPropertyValue(token).trim());
+      sceneOpacity = Number(theme.getPropertyValue('--scene-opacity'));
+      paint();
+    }
 
     function paint() {
       if (!canvas || !context || width === 0 || height === 0) return;
@@ -79,8 +89,9 @@ export function HeroAtmosphere({ target, paused = false }: HeroAtmosphereProps) 
       const progress = reduced ? 1 : clamp(elapsed / openingDuration);
       const ambientTime = reduced ? 0 : Math.max(0, elapsed - openingDuration);
       const convergence = progress * progress * (3 - 2 * progress);
-      const count = small ? 48 : modestHardware ? 64 : particles.length;
+      const count = small ? 44 : modestHardware ? 64 : particles.length;
       canvas.dataset.phase = reduced ? 'static' : progress < 1 ? 'opening' : 'ambient';
+      canvas.dataset.particles = String(count);
       context.clearRect(0, 0, width, height);
 
       if (!reduced && !small) {
@@ -89,10 +100,10 @@ export function HeroAtmosphere({ target, paused = false }: HeroAtmosphereProps) 
       }
 
       // Partial arcs sit outside the dial so the residue diagram stays the main figure.
-      context.strokeStyle = ink[0];
+      context.strokeStyle = pigments[0];
       context.lineWidth = 0.75;
       for (let index = 0; index < 3; index++) {
-        context.globalAlpha = (0.2 - index * 0.04) * (0.3 + convergence * 0.7);
+        context.globalAlpha = sceneOpacity * (0.23 - index * 0.05) * (0.3 + convergence * 0.7);
         context.beginPath();
         const start = 0.32 + index * 1.81;
         context.ellipse(
@@ -101,6 +112,18 @@ export function HeroAtmosphere({ target, paused = false }: HeroAtmosphereProps) 
         );
         context.stroke();
       }
+
+      // The decorative scaffold follows the same computed multiplication orbit as the dial.
+      context.globalAlpha = sceneOpacity * (small ? 0.11 : 0.19) * convergence;
+      context.beginPath();
+      orbit.forEach((value, index) => {
+        const angle = (value - 1) * fullTurn / cycle.length - Math.PI / 2;
+        const x = focalX + Math.cos(angle) * radius * 1.52;
+        const y = focalY + Math.sin(angle) * radius * 1.52;
+        if (index) context.lineTo(x, y);
+        else context.moveTo(x, y);
+      });
+      context.stroke();
 
       context.textAlign = 'center';
       context.textBaseline = 'middle';
@@ -120,13 +143,16 @@ export function HeroAtmosphere({ target, paused = false }: HeroAtmosphereProps) 
         const parallax = reduced || small ? 0 : 3 + particle.depth * 7;
         const x = startX + (endX - startX) * settle + curve + pointer.easedX * parallax;
         const y = startY + (endY - startY) * settle - curve / 2 + pointer.easedY * parallax;
-        const textMask = small
+        const titleMask = small
           ? 0.14 + 0.86 * clamp((y - focalY + radius * 1.6) / (radius * 0.82))
           : 0.14 + 0.86 * clamp((x - width * 0.39) / (width * 0.27));
-        const presence = reduced ? 0.62 : (0.25 + 0.75 * clamp(arrival * 6)) * (1 - convergence * 0.48);
-        const foreground = particle.color === ink[3] ? 0.63 : 1;
-        context.globalAlpha = (0.36 + particle.depth * 0.58) * presence * textMask * foreground;
-        context.fillStyle = particle.color;
+        const distance = Math.hypot(x - focalX, y - focalY) / radius;
+        const dialMask = 0.16 + 0.84 * clamp((distance - 1.08) / 0.27);
+        const presence = reduced ? 0.53 : clamp((elapsed - particle.delay) / 420) * (1 - convergence * 0.46);
+        const foreground = particle.pigment === 3 ? 0.67 : 1;
+        context.globalAlpha = sceneOpacity * (0.37 + particle.depth * 0.57) * presence
+          * titleMask * (1 - convergence * (1 - dialMask)) * foreground;
+        context.fillStyle = pigments[particle.pigment];
 
         if (particle.mark) {
           const size = 0.75 + particle.depth * 1.15;
@@ -207,6 +233,8 @@ export function HeroAtmosphere({ target, paused = false }: HeroAtmosphereProps) 
       syncPlayback();
     });
     const resize = new ResizeObserver(measure);
+    const themeObserver = new MutationObserver(readPalette);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     resize.observe(canvas);
     resize.observe(plot);
     intersection?.observe(host);
@@ -219,12 +247,14 @@ export function HeroAtmosphere({ target, paused = false }: HeroAtmosphereProps) 
       syncPlayback();
     };
 
+    readPalette();
     measure();
     onMotionChange();
 
     return () => {
       if (frame !== undefined) window.cancelAnimationFrame(frame);
       resize.disconnect();
+      themeObserver.disconnect();
       intersection?.disconnect();
       document.removeEventListener('visibilitychange', syncPlayback);
       host.removeEventListener('pointermove', onPointerMove);
