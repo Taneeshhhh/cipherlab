@@ -245,3 +245,69 @@ test('SHA-256 updates live digests and supports pointer, keyboard, and mobile bi
   await page.getByRole('button', { name: 'Load one-bit example' }).click();
   await expect(page.getByText('Hamming distance · 48.44% changed')).toBeVisible();
 });
+
+test('foundations traces all nine exercises and updates diagrams from input', async ({ page }) => {
+  await page.goto(`${url}#/prime-numbers`);
+  const exercise = page.getByLabel('Exercise', { exact: true });
+  const result = page.getByLabel('Calculation result', { exact: true });
+  await expect(result).toHaveText('360 = 2 × 2 × 2 × 3 × 3 × 5');
+  await page.getByRole('button', { name: '13, prime', exact: true }).click();
+  await expect(result).toHaveText('13 is prime');
+
+  for (const [lesson, expected] of [
+    ['euclid', 'gcd(240, 46) = 2'],
+    ['clock', '(9 + (5)) mod 12 = 2'],
+    ['inverse', '(17)⁻¹ mod 43 = 38'],
+    ['power', '(3)^13 mod 17 = 12'],
+    ['circle', '(2 × 4) mod 17 = 8'],
+    ['totient', 'φ(36) = 12'],
+    ['crt', 'x ≡ 8 (mod 15)'],
+    ['field', '6 ÷ 3 = 2 in F_7'],
+  ]) {
+    await exercise.selectOption(lesson);
+    await expect(result).toHaveText(expected);
+    if (lesson === 'euclid') await expect(page.getByRole('meter', { name: 'Remainder 0', exact: true })).toHaveAttribute('value', '240');
+    await expect(page.getByRole('button', { name: 'Next step' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Next step' }).click();
+    await expect(page.getByText(/^Step 2 of/)).toBeVisible();
+  }
+  await page.getByLabel('Second operand b').fill('0');
+  await expect(page.getByRole('alert')).toContainText('Zero has no multiplicative inverse');
+  await expect(result).toHaveCount(0);
+
+  await exercise.selectOption('clock');
+  await page.getByRole('textbox', { name: 'Signed offset', exact: true }).fill('-10');
+  await expect(result).toHaveText('(9 + (-10)) mod 12 = 11');
+  await expect(page.getByRole('img', { name: 'Start 9 · signed offset -10 · finish 11' })).toBeVisible();
+  const modern = page.getByRole('region', { name: 'Apply the mathematics' });
+  await modern.getByRole('link', { name: 'Diffie–Hellman' }).click();
+  await expect(page.getByRole('heading', { name: 'Diffie–Hellman', exact: true })).toBeVisible();
+});
+
+test('classical workbench runs all six examples in both directions and validates edits', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}#/caesar`);
+  const cipher = page.getByLabel('Cipher', { exact: true });
+  await expect(page.getByText('Historical teaching ciphers. Unsuitable for modern security.')).toBeVisible();
+  for (const [mode, encoded, decoded] of [
+    ['caesar', 'KHOOR', 'HELLO'],
+    ['affine', 'IHHWVCSWFRCP', 'AFFINECIPHER'],
+    ['vigenere', 'LXFOPVEFRNHR', 'ATTACKATDAWN'],
+    ['playfair', 'BMODZBXDNABEKUDMUIXMMOUVIF', 'HIDETHEGOLDINTHETREXESTUMP'],
+    ['hill', 'HIAT', 'HELP'],
+    ['rail-fence', 'WECRLTEERDSOEEFEAOCAIVDEN', 'WEAREDISCOVEREDFLEEATONCE'],
+  ]) {
+    await cipher.selectOption(mode);
+    await expect(page.getByLabel('Ciphertext result', { exact: true })).toHaveText(encoded);
+    await page.getByRole('button', { name: 'Use output as input' }).click();
+    await expect(page.getByLabel('Plaintext result', { exact: true })).toHaveText(decoded);
+  }
+  await expect(page.getByRole('table', { name: /Zigzag route/ })).toBeVisible();
+  await cipher.selectOption('affine');
+  await page.getByLabel('Multiplier a').fill('2');
+  await expect(page.getByRole('alert')).toContainText('coprime to 26');
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await page.getByLabel('Plaintext', { exact: true }).fill('A');
+  await expect(page.getByLabel('Ciphertext result', { exact: true })).toHaveText('I');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

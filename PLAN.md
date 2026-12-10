@@ -1,6 +1,6 @@
 # CipherLab implementation plan
 
-**Status:** Phases 1, 2, 2.5, 3a, 3.5, 3.5.2, and 4A are complete on 10 December 2026. RSA, Diffie–Hellman, and SHA-256 are available. AES and ECC remain planned.
+**Status:** Phase 4B is complete on 10 December 2026. Mathematical foundations and Classical cryptography join the three core labs.
 
 ## Repository and environment
 
@@ -65,6 +65,13 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 - All three labs are lazy routes and use the Intuition, Mathematics, and Research notes. Shared layout and form styles preserve the existing tokens, typography, and landing. The cryptographic engine and dependency list stayed intact. The two implementation subagents owned `src/features/rsa/` and `src/features/diffie-hellman/` separately. The main agent integrated the routes, implemented SHA-256, and ran verification.
 - Verified the production build, TypeScript, 48 Vitest tests, and 8 Edge Playwright tests. Inspected the active lab views at 1440 × 900, 768 × 1024, and 390 × 844 and checked reflow down to 320 px. Production interactions showed no browser errors, failed requests, or external requests. Also observed RSA automatic trace playback and the Diffie–Hellman transmission animation with motion enabled.
 
+### Phase 4B workbenches
+
+- The Mathematical foundations workbench at `#/prime-numbers` contains nine exercises. Prime exploration shows trial division and factors for 1–10,000. Euclid and extended Euclid expose remainders and Bézout coefficients. The modular clock and multiplication circle draw computed residue links for moduli up to 32. Inverses and powers use the existing number-theory engine. The totient derives from distinct prime factors, CRT combines two coprime moduli, and the prime-field exercise includes division by a nonzero residue.
+- The Classical cryptography workbench at `#/caesar` demonstrates Caesar, Affine, Vigenère, Playfair, 2 × 2 Hill, and rail-fence transposition. One control set supports live encryption and decryption, reversible worked inputs, and per-step inspection. Playfair combines I and J and retains X or Q fillers. Hill retains X padding. All six use the A–Z alphabet and omit spaces, accents, and punctuation. Each lesson labels these operations as historical and unsuitable for modern security.
+- The workbenches share the step controls and editor layout while keeping algorithm calculations under `src/crypto/`. The registry preserves both existing fragment URLs and marks the workbenches available. Foundational prerequisites link to RSA, Diffie–Hellman, and the planned ECC lab.
+- Verified the production build, TypeScript, 61 Vitest tests, and 10 Edge Playwright tests. Inspected both workbenches on desktop and mobile production captures.
+
 ### Reuse patterns and extraction points
 
 | Pattern | Start with | Reuse when justified |
@@ -81,7 +88,7 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 | Release | Scope and recommended order | Complexity |
 | --- | --- | --- |
 | 1 | RSA, Diffie–Hellman, and SHA-256 are available. Next add AES round visualisation, then ECC point addition, scalar multiplication, and finite-field examples. | High for the remaining AES and ECC labs because both add engines and new visual representations. |
-| 2 | Add mathematical foundations, selected classical ciphers (Caesar, affine, and Vigenère), block modes (ECB, CBC, CTR, and GCM), HMAC, and digital signatures including RSA signatures and ECDSA. Build foundations and cipher modes before the signature lessons. | Medium across foundations and classical ciphers. Medium to high for mode correctness, APIs, and signature explanation. |
+| 2 | The foundations and classical workbenches are available. Add the standalone Euler and Fermat theorem lessons, block modes (ECB, CBC, CTR, and GCM), HMAC, and digital signatures including RSA signatures and ECDSA. | Medium to high for mode correctness, APIs, and signature explanation. |
 | 3 | Start with PKI, X.509 certificates, and trust chains. Add challenge-response and Kerberos as isolated models. Finish with the TLS 1.3 handshake after certificate and key-exchange concepts are covered. | High. Each protocol needs a verified event model, synthetic fixtures, and a clear separation of trust decisions and presentation. |
 | 4 | Start with conceptual homomorphic computation and Shamir's secret sharing. Add introductory post-quantum cryptography and zero-knowledge proofs. Introduce real partial homomorphism before attempting a browser FHE demo. | High for teaching concepts and examples. Very high for real browser FHE, with feasibility and validation deciding scope. |
 
@@ -91,8 +98,8 @@ Deliver one usable lab at a time. Qualify historical or deliberately insecure mo
 
 | Category | Scheduled release work | Future topics |
 | --- | --- | --- |
-| Mathematical foundations | Release 2 covers primes and primality, GCD and extended Euclid, modular arithmetic and inverses, modular exponentiation, Euler and Fermat theorems, the Chinese remainder theorem, and finite fields. | |
-| Classical cryptography | Release 2 starts with Caesar, affine, and Vigenère. | Playfair, Hill, and transposition ciphers. |
+| Mathematical foundations | Release 2 workbench covers primes and primality, GCD and extended Euclid, modular arithmetic and inverses, modular exponentiation, modular multiplication circles, Euler’s totient, CRT, and prime fields. Standalone Euler and Fermat theorem lessons are planned. | |
+| Classical cryptography | Release 2 workbench covers Caesar, Affine, Vigenère, Playfair, Hill, and rail-fence transposition. | |
 | Symmetric cryptography | AES in Release 1. ECB, CBC, CTR, and GCM in Release 2. | DES and Triple DES as historical studies, and visual image encryption comparisons. |
 | Asymmetric cryptography | RSA and ECC in Release 1, including point addition and scalar multiplication over finite fields. | ElGamal and Rabin. |
 | Key exchange | Diffie–Hellman in Release 1. | ECDH after ECC. |
@@ -169,6 +176,7 @@ The design and cryptography roles can work in parallel on a small agreed modular
 | 3.5 · Product architecture | Added the registry and editorial index. Review the proposed release sequence before expanding the lab implementation. |
 | 3.5.2 · Learning architecture | Complete. Added the reusable learning contract and RSA pilot notes, aligned the catalog with the ten-category scope, and verified the existing lab routes and previews. |
 | 4A · Core interactive laboratories | Complete. Shipped and verified RSA, Diffie–Hellman, and SHA-256 using the existing engines and editorial design. |
-| 4B · Independent review | Review the three interactive labs across browser engines and with assistive technology. Include input validation, keyboard focus, reduced motion, reflow, and request patterns. [Playwright configuration](https://playwright.dev/docs/test-configuration) |
+| 4B · Mathematical foundations and classical cryptography | Two interactive workbenches using shared controls and verified calculation traces. |
+| Independent review | Review the interactive labs across browser engines and with assistive technology. Include input validation, keyboard focus, reduced motion, reflow, and request patterns. [Playwright configuration](https://playwright.dev/docs/test-configuration) |
 | 5 · Refinement and regression | Use the first visual pass to correct layout, typography, and contrast. Use the second for interaction clarity, wrapping, focus, and motion. Recapture and inspect affected views. Rerun production build, TypeScript checks, Vitest, and Playwright against the integrated app. |
 | 6 · Documentation and deployment | Write `README.md` with setup, scripts, architecture, mathematical choices, teaching limitations, privacy behavior, and static HTTPS deployment and local preview instructions. Verify the production bundle through normal entry points and record build, type-check, test, console, and screenshot results. |
