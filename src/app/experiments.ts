@@ -161,11 +161,32 @@ const definitions: readonly ExperimentDefinition[] = [
     prerequisites: ['Key exchange', 'Digital signatures', 'Certificate chains'], related: ['ecdh', 'pki', 'digital-signatures', 'hashing', 'block-modes'],
   },
   {
-    id: 'homomorphic-encryption', title: 'Homomorphic encryption', category: 'advanced', release: 4, difficulty: 'Advanced',
-    status: 'planned', mode: 'mixed',
-    summary: 'Explore what it means to compute while data stays encrypted.',
-    limitations: 'Conceptual exercises label simulated values. Real ciphertext evaluation requires a separately validated library and parameters.',
+    id: 'homomorphic-encryption', title: 'Fully homomorphic encryption', category: 'advanced', release: 4, difficulty: 'Advanced',
+    status: 'available', load: () => import('../features/advanced/FheLab'), mode: 'simulation',
+    summary: 'Rehearse an encrypted circuit and compare multiplication depth across recipes.',
+    limitations: 'Conceptual circuit model. It evaluates a plaintext reference and generates no ciphertext.',
     prerequisites: ['Modular arithmetic', 'Public-key encryption'], related: ['encrypted-computation', 'rsa'],
+  },
+  {
+    id: 'secret-sharing', title: 'Shamir’s secret sharing', category: 'advanced', release: 4, difficulty: 'Intermediate',
+    status: 'available', load: () => import('../features/advanced/ShamirLab'), mode: 'computation',
+    summary: 'Deal five finite-field shares and choose which custodians reconstruct the secret.',
+    limitations: 'Small educational field. Shares are visible and reconstruction assumes authentic inputs.',
+    prerequisites: ['Finite fields', 'Modular inverses'], related: ['prime-numbers', 'encrypted-computation'],
+  },
+  {
+    id: 'post-quantum', title: 'Post-quantum key establishment', category: 'advanced', release: 4, difficulty: 'Introductory',
+    status: 'available', load: () => import('../features/advanced/PqLab'), mode: 'simulation',
+    summary: 'Move an observation on a toy lattice and trace a modern key encapsulation exchange.',
+    limitations: 'The lattice is two-dimensional and the KEM sequence produces no cryptographic keys or ciphertext.',
+    prerequisites: ['Public and private keys'], related: ['prime-numbers', 'ecdh', 'tls'],
+  },
+  {
+    id: 'zero-knowledge', title: 'Zero-knowledge proofs', category: 'advanced', release: 4, difficulty: 'Introductory',
+    status: 'available', load: () => import('../features/advanced/ZkLab'), mode: 'simulation',
+    summary: 'Challenge one edge of a hidden coloring and inspect the revealed endpoints.',
+    limitations: 'A conceptual graph-coloring round uses symbolic commitments.',
+    prerequisites: ['Graphs', 'Randomness'], related: ['challenge-response', 'hashing'],
   },
   {
     id: 'image-encryption', title: 'Image encryption comparisons', category: 'symmetric', release: 'future', difficulty: 'Intermediate',
@@ -175,11 +196,11 @@ const definitions: readonly ExperimentDefinition[] = [
     prerequisites: ['Image bytes', 'Block cipher modes'], related: ['block-modes'],
   },
   {
-    id: 'encrypted-computation', title: 'Computation on encrypted data', category: 'privacy', release: 'future', difficulty: 'Advanced',
-    status: 'planned', mode: 'mixed',
-    summary: 'Follow a computation and identify which participants can see each value.',
-    limitations: 'Learning examples identify whether a result came from simulation or actual encrypted computation.',
-    prerequisites: ['Homomorphic encryption', 'Data and threat models'], related: ['homomorphic-encryption'],
+    id: 'encrypted-computation', title: 'Computation on encrypted data', category: 'privacy', release: 4, difficulty: 'Advanced',
+    status: 'available', load: () => import('../features/advanced/PaillierLab'), mode: 'computation',
+    summary: 'Encrypt two numbers, sum their Paillier ciphertexts, and compare the decrypted total with a plaintext reference.',
+    limitations: 'Actual ciphertext arithmetic with small educational keys. The example supports private addition.',
+    prerequisites: ['Modular arithmetic', 'Public and private keys'], related: ['homomorphic-encryption', 'prime-numbers', 'rsa', 'secret-sharing'],
   },
 ];
 

@@ -437,6 +437,50 @@ test('Kerberos separates access policy and TLS stops the handshake on untrusted 
   await expect(player.getByText('unknown_ca')).toBeVisible();
 });
 
+test('Paillier evaluates real ciphertext and Shamir reconstructs only with enough shares', async ({ page }) => {
+  await page.goto(`${url}#/encrypted-computation`);
+  await page.getByRole('button', { name: 'Generate example keys' }).click();
+  await page.getByLabel('Plaintext A').fill('75');
+  await page.getByLabel('Plaintext B').fill('7');
+  await page.getByRole('button', { name: 'Encrypt values' }).click();
+  await expect(page.getByLabel('Ciphertext A')).toHaveText(/^\d+$/);
+  await page.getByRole('button', { name: 'Add encrypted values' }).click();
+  await expect(page.getByLabel('Combined ciphertext')).toHaveText(/^\d+$/);
+  await page.getByRole('button', { name: 'Decrypt total' }).click();
+  await expect(page.getByLabel('Decrypted sum')).toHaveText('5');
+  await expect(page.getByText('Matches expected (75 + 7) mod 77 = 5.')).toBeVisible();
+  await page.getByLabel('Plaintext A').fill('77');
+  await page.getByRole('button', { name: 'Encrypt values' }).click();
+  await expect(page.getByRole('alert')).toContainText('Plaintext');
+  await page.goto(`${url}#/secret-sharing`);
+  await page.getByRole('button', { name: 'Split secret' }).click();
+  await page.getByRole('checkbox', { name: /Share 2/ }).check();
+  await page.getByRole('checkbox', { name: /Share 4/ }).check();
+  await expect(page.getByRole('button', { name: 'Recover secret' })).toBeDisabled();
+  await page.getByRole('checkbox', { name: /Share 5/ }).check();
+  await page.getByRole('button', { name: 'Recover secret' }).click();
+  await expect(page.getByLabel('Recovered secret')).toHaveText('42');
+});
+
+test('conceptual advanced labs label and respond to circuit, lattice and proof interactions', async ({ page }) => {
+  await page.goto(`${url}#/homomorphic-encryption`);
+  await page.getByRole('combobox', { name: /Circuit/ }).selectOption('square');
+  await expect(page.getByText('Multiplicative depth · 2')).toBeVisible();
+  for (const name of ['Model encryption', 'Model evaluation', 'Show plaintext reference']) await page.getByRole('button', { name }).click();
+  await expect(page.getByLabel('Plaintext reference')).toHaveText('36');
+  await page.goto(`${url}#/post-quantum`);
+  await page.getByRole('slider', { name: 'Horizontal offset' }).press('End');
+  await expect(page.getByText('(2, 1) + (3, 0) = (5, 1)')).toBeVisible();
+  await page.getByRole('button', { name: 'Decapsulate', exact: true }).click();
+  await expect(page.getByText('Ciphertext and private decapsulation key')).toBeVisible();
+  await page.goto(`${url}#/zero-knowledge`);
+  await page.getByRole('combobox', { name: /Prover’s example/ }).selectOption('invalid');
+  await page.getByRole('button', { name: 'Commit new round' }).click();
+  await page.getByRole('button', { name: 'Open C–D' }).click();
+  await expect(page.getByRole('status')).toContainText('This edge fails.');
+  await expect(page.locator('.zk-node[data-revealed="true"]')).toHaveCount(2);
+});
+
 test('foundations traces all nine exercises and updates diagrams from input', async ({ page }) => {
   await page.goto(`${url}#/prime-numbers`);
   const exercise = page.getByLabel('Exercise', { exact: true });

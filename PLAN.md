@@ -1,6 +1,6 @@
 # CipherLab implementation plan
 
-**Status:** Phase 4F is complete on 10 December 2026. Challenge-response, PKI, Kerberos, and TLS 1.3 are available as local educational simulations.
+**Status:** Phase 4G is complete on 10 December 2026. Paillier and Shamir use real educational arithmetic. FHE, lattice-based key establishment, and graph-coloring proofs are conceptual.
 
 ## Repository and environment
 
@@ -102,6 +102,12 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 - Kerberos models the AS, TGS, and application exchanges with separate ticket and session-key recipients. The service checks model ticket lifetime, clock skew, and prior use, then applies its access policy separately. TLS follows a full server-authenticated handshake with fresh P-256 ECDHE, transcript-bound HKDF, CertificateVerify, both Finished messages, and AEAD record protection. An untrusted root stops the simulated handshake before application traffic. [RFC 4120](https://www.rfc-editor.org/rfc/rfc4120.html#section-3) · [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1)
 - Verified the production build, TypeScript, 91 Vitest tests, and 20 Edge Playwright tests. Inspected desktop and mobile production captures. All four routes fit down to 320 px and stayed same-origin with no browser errors during preview interactions.
 
+### Phase 4G encrypted computation
+
+- `#/encrypted-computation` generates Paillier example keys from small prime pairs, samples fresh randomizers from the units modulo n, and multiplies two actual ciphertexts modulo n². The owner decrypts and compares the result with (A + B) mod n. The diagram separates the data visible to the owner and evaluator. [Paillier’s original paper](https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf)
+- `#/secret-sharing` deals five Shamir shares over the field modulo 257 and recovers the secret from any threshold-sized subset using Lagrange interpolation. The FHE circuit model counts multiplicative depth and calculates a plaintext reference. The post-quantum lesson separates a two-dimensional lattice analogy from the ML-KEM message sequence. The zero-knowledge lesson reveals only the selected edge in a symbolic coloring round. [Shamir](https://dspace.mit.edu/entities/publication/91c51bfc-5678-409c-80c5-44ce8fcdbadf) · [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) · [Watrous](https://cs.uwaterloo.ca/~watrous/Papers/ZeroKnowledgeAgainstQuantum.pdf)
+- Verified the production build, TypeScript, 95 Vitest tests, and 22 Edge Playwright tests. A repeated-multiplication reference supplied the Paillier fixture. Tests cover all 77 residues in the worked key, homomorphic wraparound, and all qualifying subsets of the five worked Shamir shares. Inspected desktop and mobile production screenshots, with no browser errors or overflow down to 320 px.
+
 ### Reuse patterns and extraction points
 
 | Pattern | Start with | Reuse when justified |
@@ -120,7 +126,7 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 | 1 | RSA, Diffie–Hellman, SHA-256, AES-128, ECC, and ECDH are available. | Delivered. |
 | 2 | The foundations, classical, and block-mode workbenches are available, along with HMAC, RSA-PSS, and ECDSA. Standalone Euler and Fermat theorem lessons remain planned. | Medium for interactive theorem lessons. |
 | 3 | Challenge-response, PKI, Kerberos, and TLS 1.3 are available as isolated lab models. | Delivered. |
-| 4 | Start with conceptual homomorphic computation and Shamir's secret sharing. Add introductory post-quantum cryptography and zero-knowledge proofs. Introduce real partial homomorphism before attempting a browser FHE demo. | High for teaching concepts and examples. Very high for real browser FHE, with feasibility and validation deciding scope. |
+| 4 | Paillier, Shamir sharing, and conceptual FHE, post-quantum key establishment, and zero knowledge are available. | A real browser FHE integration remains a separate research milestone. |
 
 Deliver one usable lab at a time. Qualify historical or deliberately insecure modes in the lesson itself. Use established browser APIs or libraries for production-style operations. PKI, Kerberos, TLS, and network-security lessons use fictional participants, local state, and synthetic credentials. User-entered cryptographic data remains on the device.
 
@@ -137,16 +143,16 @@ Deliver one usable lab at a time. Qualify historical or deliberately insecure mo
 | Identity and trust | Release 3 covers challenge-response, PKI, X.509, trust chains and verification, and Kerberos tickets. | |
 | Secure communication | TLS 1.3 handshake in Release 3. | Hybrid encryption, IPsec, and isolated defensive network concepts. |
 | Advanced cryptography | Release 4 covers partial homomorphism, Shamir's secret sharing, introductory post-quantum cryptography, and zero-knowledge concepts. | Fully homomorphic computation depends on the browser feasibility check below. |
-| Privacy-preserving computing | The homomorphic lesson in Release 4 introduces the underlying encrypted computation model. | Dedicated encrypted computation and encrypted ML inference. |
+| Privacy-preserving computing | Paillier encrypted addition in Release 4. | Encrypted vector operations and encrypted ML inference. |
 
 Reserved expansion areas are multimedia security, searchable encryption, firewalls, and IDS/IPS. Future defensive simulations use synthetic events and local state.
 
 ### Homomorphic flagship track
 
-1. Start with a conceptual input → ciphertext → evaluation → decryption story. Label conceptual values as simulated at the point of use.
-2. Validate real additive partial homomorphism with an established Paillier implementation or a comparable library. Compare decrypted results with a plaintext reference. Partial homomorphism supports one operation family. Somewhat homomorphic schemes support a bounded combination of operation types. Fully homomorphic schemes support arbitrary computable circuits in principle, subject to practical costs. [NIST Privacy-Enhancing Cryptography](https://csrc.nist.gov/projects/pec/fhe) and [Internet Society overview](https://www.internetsociety.org/resources/doc/2023/homomorphic-encryption/)
-3. Prototype local Wasm integration only when implementing the advanced track. Investigate maintained bindings for libraries such as Microsoft SEAL or OpenFHE. Check build and license provenance, parameter guidance, ciphertext correctness, memory, download size, worker compatibility, and responsiveness on mobile and desktop before enabling a real FHE lab. Pin and self-host an approved build. Keep the exercise conceptual if feasibility is inadequate. Use established FHE primitives. [Microsoft SEAL](https://github.com/microsoft/SEAL), [OpenFHE](https://github.com/openfheorg/openfhe-development), and [Homomorphic Encryption Security Guidelines](https://homomorphicencryption.org/security-guidelines/)
-4. Defer encrypted ML inference until that adapter has verified accuracy, suitable precision, and measured latency on a small synthetic inference workload.
+1. **Candidate evaluation.** Start with the MIT-licensed node-seal browser bindings and Microsoft SEAL BFV for exact modular integers, ciphertext addition and multiplication, and backend-reported noise budget. BFV in this integration is leveled and does not demonstrate bootstrapping. Confirm the binding’s pinned SEAL version, upstream fixes and browser examples. Zama TFHE-rs has an actively maintained Rust backend, but its documented JavaScript Wasm API centers on client-side primitives. Verify evaluator coverage before choosing it and review the BSD-3-Clause-Clear terms and lack of patent grant. [node-seal](https://github.com/s0l0ist/node-seal) · [Microsoft SEAL](https://github.com/microsoft/SEAL) · [TFHE-rs browser API](https://docs.zama.org/tfhe-rs/integration/js-on-wasm-api) · [TFHE-rs licence](https://github.com/zama-ai/tfhe-rs/blob/main/LICENSE)
+2. **Feasibility gate.** The configured npm cache returned ENOTCACHED for both candidates. Wasm transfer size, memory, and timings remain unmeasured. Before adding a dependency, pin a reviewable release and audit Wasm and binding bytes separately, including compressed transfer size. Set an initial budget of 2 MiB compressed and 3 seconds for a warm two-input evaluation on the reference mobile device. Measure cold initialization, key generation, peak memory, and repeated runs separately. Keep vendor bytes out of the landing and catalog bundles.
+3. **Prototype contract.** Preserve `circuitModel.ts` as the plaintext oracle. Add a lazy, same-origin worker backend that accepts bounded circuit requests and returns typed progress and backend-specific diagnostics. Keep the private key in the owner context. Pass only public/evaluation material and opaque ciphertext to evaluation. Start with two inputs in 0–5, one multiplication depth, reviewed parameters, and independent known answers for addition and multiplication. Measure noise using library diagnostics where supported, and show failure when the configured depth limit is reached.
+4. **Vector and inference extension.** Add explicit shape, slot packing and numeric domain to the worker requests. Test a four-element BFV vector sum before adding rotations and dot products. For a future synthetic inference lesson, add a separately validated fixed-point or CKKS reference with declared scale, error tolerance, supported layers, and measured latency. This phase delivers no encrypted vector or ML runtime.
 
 ## Mathematical contracts
 
