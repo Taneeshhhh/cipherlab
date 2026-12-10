@@ -1,6 +1,6 @@
 # CipherLab implementation plan
 
-**Status:** Phase 4G is complete on 10 December 2026. Paillier and Shamir use real educational arithmetic. FHE, lattice-based key establishment, and graph-coloring proofs are conceptual.
+**Status:** Phase 5 is complete on 10 December 2026. All 20 available labs have layered study notes. The ten-step beginner path, searchable glossary, and experiment search are available.
 
 ## Repository and environment
 
@@ -107,6 +107,12 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 - `#/encrypted-computation` generates Paillier example keys from small prime pairs, samples fresh randomizers from the units modulo n, and multiplies two actual ciphertexts modulo n². The owner decrypts and compares the result with (A + B) mod n. The diagram separates the data visible to the owner and evaluator. [Paillier’s original paper](https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf)
 - `#/secret-sharing` deals five Shamir shares over the field modulo 257 and recovers the secret from any threshold-sized subset using Lagrange interpolation. The FHE circuit model counts multiplicative depth and calculates a plaintext reference. The post-quantum lesson separates a two-dimensional lattice analogy from the ML-KEM message sequence. The zero-knowledge lesson reveals only the selected edge in a symbolic coloring round. [Shamir](https://dspace.mit.edu/entities/publication/91c51bfc-5678-409c-80c5-44ce8fcdbadf) · [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) · [Watrous](https://cs.uwaterloo.ca/~watrous/Papers/ZeroKnowledgeAgainstQuantum.pdf)
 - Verified the production build, TypeScript, 95 Vitest tests, and 22 Edge Playwright tests. A repeated-multiplication reference supplied the Paillier fixture. Tests cover all 77 residues in the worked key, homomorphic wraparound, and all qualifying subsets of the five worked Shamir shares. Inspected desktop and mobile production screenshots, with no browser errors or overflow down to 320 px.
+
+### Phase 5 learning experience
+
+- Each available lab has a beginner guide with definitions and a first interaction. The existing lab notes gain collapsible Intuition, Mathematics, and Research uses, with worked examples, pseudocode, history and applications, limitations, references, prerequisite links, and a short knowledge check. The math notes connect to the live controls and intermediate steps already available in each lab.
+- The `#/learn` path starts with information protection and finishes with encrypted computation. Optional progress records only manually marked step numbers in browser storage, with an in-memory fallback. The `#/glossary` page provides searchable definitions with lab links. The experiment index uses category-scoped text matching across titles, summaries, notation, and terminology. The landing bundle continues to lazy-load educational content.
+- Verified the production build, TypeScript, 97 Vitest tests, and 25 Edge Playwright tests. Browser tests exercise keyboard navigation, focus movement, native disclosure controls, progress across reloads and both searches. A production smoke check opened all 20 labs and verified the three levels and knowledge checks. Inspected desktop and mobile screenshots and checked reflow down to 320 px.
 
 ### Reuse patterns and extraction points
 

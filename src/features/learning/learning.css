@@ -9,22 +9,25 @@
 }
 
 .learning-level {
-  display: grid;
-  grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr);
-  gap: 0.625rem 1.5rem;
-  padding-block: 1.5rem;
+  padding-block: 0.15rem;
   border-top: 1px solid var(--color-rule);
 }
 
-.learning-level:last-child {
-  border-bottom: 1px solid var(--color-rule);
+.learning-level summary, .learning-start summary, .learning-check summary {
+  width: fit-content;
+  min-height: 2.75rem;
+  padding-block: 0.6rem;
+  color: var(--color-accent);
+  cursor: pointer;
 }
 
 .learning-level h3 {
+  display: inline-block;
   color: var(--color-accent);
   font: 400 clamp(1.45rem, 3vw, 2rem) / 1.1 var(--font-display);
 }
 
+.learning-level .learning-reading { padding-block: 0.35rem 1.35rem; padding-inline-start: clamp(0rem, 3vw, 2rem); }
 .learning-level .learning-reading p {
   max-width: 60ch;
   color: var(--color-muted);
@@ -42,7 +45,7 @@
   color: var(--color-muted);
 }
 
-.learning-terms dt,
+.learning-terms dt, .learning-reading h4,
 .learning-example h4 {
   font-weight: 600;
 }
@@ -63,8 +66,52 @@
   color: var(--color-accent);
 }
 
-@media (max-width: 560px) {
-  .learning-level {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.learning-reading .lab-equation { color: var(--color-accent); }
+.learning-code {
+  padding: 0.8rem 1rem;
+  border-left: 2px solid var(--color-teal);
+  background: var(--color-petrol);
+  color: var(--color-paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+.learning-link-list { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+.learning-link-list li { min-width: 0; overflow-wrap: anywhere; }
+.learning-link-list a { display: inline-flex; min-height: 2.75rem; align-items: center; }
+.learning-caution { padding-left: 0.75rem; border-left: 2px solid var(--color-teal); }
+.learning-action strong { display: block; color: var(--color-accent); }
+.learning-check { margin-top: 0.9rem; padding: 0.8rem 1rem; border: 1px solid var(--color-rule); }
+.learning-check h3 { color: var(--color-accent); font: 400 1.7rem var(--font-display); }
+.learning-check p { margin-top: 0.25rem; color: var(--color-muted); }
+.learning-start { margin-top: 0.55rem; border-bottom: 1px solid var(--color-rule); }
+.learning-start-body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 1rem 3rem; padding-block: 0.65rem; }
+.learning-start-body p { max-width: 55ch; }
+.learning-start-body p + p { margin-top: 0.75rem; }
+.learning-start .lab-actions { margin-bottom: 0.85rem; }
+
+.learning-route .lab-hero h1 { max-width: 16ch; font-size: clamp(3.4rem, 9vw, 8rem); }
+.path-layout { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 2fr); gap: clamp(1.35rem, 6vw, 6rem); margin-top: 1.5rem; }
+.path-margin { align-self: start; color: var(--color-muted); }
+.path-margin > p + p { margin-top: 0.4rem; }
+.path-progress { color: var(--color-accent); font-family: var(--font-mono); }
+.path-stages > li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 0.55rem 1rem; padding: 1rem 0 1.25rem; border-top: 1px solid var(--color-rule); }
+.path-stages > li:last-child { border-bottom: 1px solid var(--color-rule); }
+.path-stages h2 { color: var(--color-paper); font: 400 clamp(1.85rem, 3.5vw, 3.1rem) / 1.03 var(--font-display); }
+.path-stages p { margin-top: 0.55rem; max-width: 62ch; color: var(--color-muted); }
+.path-stages .path-action { color: var(--color-accent); }
+.path-stages .lab-actions { margin-top: 0.4rem; }
+.path-stages button[aria-pressed='true'] { border-color: var(--color-accent); color: var(--color-accent); }
+.path-number { padding-top: 0.35rem; color: var(--color-accent); font: 0.9rem var(--font-mono); }
+
+.glossary-search { max-width: 30rem; margin-block: 1.2rem 0.65rem; }
+.glossary-entries { max-width: 61rem; margin-top: 1rem; }
+.glossary-entries > div { display: grid; grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.3fr); gap: 0.45rem 1rem; padding-block: 0.9rem; border-top: 1px solid var(--color-rule); }
+.glossary-entries dt { font-weight: 700; color: var(--color-paper); }
+.glossary-entries dd { color: var(--color-muted); }
+.catalog-search { max-width: 29rem; margin-top: 1.1rem; }
+.catalog-heading .catalog-result-count { margin-top: 0.65rem; font-size: 1rem; }
+
+@media (max-width: 42rem) {
+  .path-layout, .learning-start-body, .glossary-entries > div { grid-template-columns: minmax(0, 1fr); }
 }

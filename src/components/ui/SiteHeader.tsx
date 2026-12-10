@@ -27,6 +27,7 @@ export function SiteHeader({ route, inCatalog }: SiteHeaderProps) {
               {experiment.title}
             </a>
           ))}
+          <a href="#/learn" aria-current={route === '#/learn' ? 'page' : undefined}>Learn</a>
           <a href="#/experiments" aria-current={inCatalog ? 'location' : undefined}>Index</a>
         </nav>
       </div>

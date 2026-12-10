@@ -122,9 +122,11 @@ test('opens the core labs and keeps focus on the new page', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'RSA', exact: true })).toBeVisible();
   const notes = page.getByRole('region', { name: 'Study notes' });
   for (const level of ['Intuition', 'Mathematics', 'Research']) {
-    await expect(notes.getByRole('heading', { name: level, exact: true })).toBeVisible();
+    await expect(notes.locator('summary').getByText(level, { exact: true })).toBeVisible();
   }
+  await notes.locator('summary').getByText('Mathematics', { exact: true }).click();
   await expect(notes.getByText('65', { exact: true })).toBeVisible();
+  await notes.locator('summary').getByText('Research', { exact: true }).click();
   await expect(notes.getByRole('link', { name: /RSA-OAEP/ })).toHaveAttribute('href', /rfc8017\.html#section-7\.1$/);
 
   const navigation = page.getByRole('navigation', { name: 'Laboratories' });
@@ -138,6 +140,54 @@ test('opens the core labs and keeps focus on the new page', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Diffie–Hellman', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'CipherLab home' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Cryptography');
+});
+
+test('beginners can navigate the path, record progress and open glossary entries', async ({ page }) => {
+  await page.goto(url);
+  await page.getByRole('link', { name: 'Learn', exact: true }).press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Beginner learning path' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Ten learning stages' }).getByRole('heading', { level: 2 })).toHaveCount(10);
+  const mark = page.getByRole('button', { name: 'Mark step 1 complete', exact: true });
+  await mark.press('Space');
+  await expect(page.getByRole('status')).toHaveText('1 of 10 steps complete');
+  await page.reload();
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'Look up a term' }).press('Enter');
+  await page.getByRole('searchbox', { name: 'Find a term' }).fill('trust anchor');
+  await expect(page.getByRole('status')).toHaveText('1 term');
+  await page.getByRole('link', { name: 'Public key infrastructure' }).press('Enter');
+  await expect(page.getByRole('heading', { name: 'Public key infrastructure' })).toBeVisible();
+});
+
+test('lab study levels, prerequisite links and answers support keyboard disclosure', async ({ page }) => {
+  await page.goto(`${url}#/rsa`);
+  const intro = page.getByRole('complementary', { name: 'Beginner guide' });
+  await intro.locator('summary').press('Enter');
+  await expect(intro.getByText('Public key', { exact: true })).toBeVisible();
+  await intro.getByRole('button', { name: 'Go to study notes' }).press('Enter');
+  const notes = page.getByRole('region', { name: 'Study notes' });
+  await expect(notes).toBeFocused();
+  await expect(notes.getByRole('heading', { name: 'Pseudocode' })).toHaveCount(0);
+  await notes.locator('summary').filter({ hasText: /^Mathematics$/ }).press('Enter');
+  await expect(notes.getByRole('heading', { name: 'Pseudocode' })).toBeVisible();
+  await notes.locator('summary').filter({ hasText: /^Research$/ }).press('Enter');
+  await expect(notes.getByRole('heading', { name: 'History and applications' })).toBeVisible();
+  await notes.getByText('Reveal answer', { exact: true }).press('Space');
+  await expect(notes.getByText('The key that recovers the message, containing the private exponent d.')).toBeVisible();
+  await notes.getByRole('link', { name: 'Mathematical foundations' }).press('Enter');
+  await expect(page.getByRole('heading', { name: 'Mathematical foundations', exact: true })).toBeVisible();
+});
+
+test('catalog search filters an experiment category without changing the route', async ({ page }) => {
+  await page.goto(`${url}#/experiments`);
+  const search = page.getByRole('searchbox', { name: 'Search experiments' });
+  await search.fill('Vigenère');
+  await expect(page.getByRole('status')).toHaveText('1 experiment found.');
+  await expect(page.getByRole('link', { name: 'Classical cryptography', exact: true }).last()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'AES', exact: true }).last()).toHaveCount(0);
+  await search.fill('unmatched phrase');
+  await expect(page.getByRole('status')).toHaveText('0 experiments found.');
 });
 
 test('reflows at desktop, tablet, and mobile widths with reduced motion', async ({ page }) => {

@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from 'react';
 import { SiteHeader } from '../components/ui/SiteHeader';
 import { LandingPage } from '../features/landing/LandingPage';
-import { LearningNotes } from '../features/learning/LearningNotes';
 import { categories, categoryHref, categoryIds, experiments, modeLabels, statusLabels, type Experiment } from './experiments';
 import '../features/labs.css';
 
 const ExperimentIndex = lazy(() => import('../features/catalog/ExperimentIndex'));
+const LearningPath = lazy(() => import('../features/learning/LearningPath'));
+const Glossary = lazy(() => import('../features/learning/Glossary'));
+const LearningLabFrame = lazy(() => import('../features/learning/LearningLabFrame'));
+const LearningNotes = lazy(() => import('../features/learning/LearningNotes').then(({ LearningNotes }) => ({ default: LearningNotes })));
 const labPages = new Map(experiments.flatMap((experiment) =>
   experiment.status === 'available' ? [[experiment.id, lazy(experiment.load)] as const] : [],
 ));
@@ -69,19 +72,22 @@ export function App() {
   const categoryRoute = route === '#/experiments/multimedia' ? categoryHref('symmetric') : route;
   const activeCategory = categoryIds.find((category) => categoryHref(category) === categoryRoute);
   const inCatalog = route === '#/experiments' || activeCategory !== undefined;
+  const inPath = route === '#/learn';
+  const inGlossary = route === '#/glossary';
   const Lab = experiment && labPages.get(experiment.id);
   const main = useRef<HTMLElement>(null);
   const previousRoute = useRef(route);
 
   useEffect(() => {
-    const title = experiment?.title ?? (inCatalog ? (activeCategory ? categories[activeCategory] : 'Experiment index') : undefined);
+    const title = experiment?.title ?? (inCatalog ? (activeCategory ? categories[activeCategory] : 'Experiment index')
+      : inPath ? 'Beginner learning path' : inGlossary ? 'Glossary' : undefined);
     document.title = title ? `${title} | CipherLab` : 'CipherLab';
     if (previousRoute.current !== route) {
       previousRoute.current = route;
       window.scrollTo({ top: 0, behavior: 'instant' });
       main.current?.focus({ preventScroll: true });
     }
-  }, [activeCategory, experiment, inCatalog, route]);
+  }, [activeCategory, experiment, inCatalog, inGlossary, inPath, route]);
 
   return (
     <div className="app-shell">
@@ -98,9 +104,12 @@ export function App() {
       <SiteHeader route={route} inCatalog={inCatalog} />
       <main id="main-content" ref={main} tabIndex={-1}>
         <Suspense fallback={<p className="site-width route-loading" role="status">Loading…</p>}>
-          {Lab && experiment ? <><Lab /><RelatedExperiments experiment={experiment} lab /></> :
+          {Lab && experiment ? <LearningLabFrame key={experiment.id} experiment={experiment}>
+            <Lab /><RelatedExperiments experiment={experiment} lab />
+          </LearningLabFrame> :
             experiment ? <ExperimentPreview experiment={experiment} /> :
-            inCatalog ? <ExperimentIndex activeCategory={activeCategory} /> : <LandingPage />}
+            inCatalog ? <ExperimentIndex key={activeCategory ?? 'all'} activeCategory={activeCategory} /> :
+              inPath ? <LearningPath /> : inGlossary ? <Glossary /> : <LandingPage />}
         </Suspense>
       </main>
       <footer className="site-footer">

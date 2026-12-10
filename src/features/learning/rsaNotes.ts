@@ -3,7 +3,7 @@ import type { LearningContent } from './content';
 export const rsaNotes = {
   Intuition: {
     paragraphs: [
-      'Imagine leaving an open lock where anyone can use it to secure a box. You keep the key that opens the lock. RSA uses a public key to transform a message and a private key to recover it.',
+      'Anyone can prepare a message for the recipient using the public key. The recipient keeps the private key to recover the message.',
     ],
     terminology: [
       { term: 'Modulus', definition: 'The number that sets the range of possible remainders.' },
