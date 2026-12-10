@@ -87,6 +87,34 @@ test('reflows at desktop, tablet, and mobile widths with reduced motion', async 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Laboratories' })).toBeVisible();
     await expect(page.getByRole('slider', { name: 'Exponent' })).toBeVisible();
+    await expect(page.locator('.hero-atmosphere')).toHaveAttribute('data-phase', 'static');
+    await expect(page.locator('.hero-atmosphere')).toHaveAttribute('data-running', 'false');
+    await expect(page.locator('.proof-row-reduce p')).toHaveCSS('transform', 'none');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
+});
+
+test('opening animation leaves the dial live and pauses after scrolling offscreen', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(url);
+
+  const atmosphere = page.locator('.hero-atmosphere');
+  await expect(atmosphere).toHaveAttribute('data-phase', 'opening');
+  await page.getByRole('button', { name: 'Next step' }).click();
+  await expect(page.getByRole('slider', { name: 'Exponent' })).toHaveValue('5');
+  await expect(atmosphere).toHaveAttribute('data-phase', 'opening');
+  await expect(atmosphere).toHaveAttribute('data-phase', 'ambient', { timeout: 4_500 });
+
+  await page.getByRole('button', { name: 'Pause motion' }).click();
+  await expect(atmosphere).toHaveAttribute('data-running', 'false');
+  await page.getByRole('button', { name: 'Resume motion' }).click();
+  await expect(atmosphere).toHaveAttribute('data-running', 'true');
+
+  const equation = page.locator('.proof-row-reduce p');
+  const beforeScroll = await equation.evaluate((element) => getComputedStyle(element).transform);
+  await page.getByRole('button', { name: 'Explore experiments' }).click();
+  await expect(atmosphere).toHaveAttribute('data-running', 'false');
+  await expect(page.getByRole('heading', { name: 'Experiments' })).toBeFocused();
+  await expect.poll(() => equation.evaluate((element) => getComputedStyle(element).transform)).not.toBe(beforeScroll);
 });

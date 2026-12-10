@@ -1,66 +1,41 @@
-# CipherLab design direction
+# CipherLab creative direction
 
-The visual reference is a printed mathematics figure opened on a dark laboratory bench. A prominent interactive diagram demonstrates the underlying operation. Quiet navigation, restrained color, and short captions give the math room to hold attention. The intended reader is a computer science student moving from a formula to a concrete example.
+CipherLab is an experimental scientific publication built around interactive mathematical figures. The Jacobi reference informs the contrast between oversized display type, small annotations, and offset composition. The teal reference informs the colors. CipherLab's distinctive image is the modular residue orbit, which connects the opening directly to the first calculation.
 
-## Tokens
+## Shared design system
 
-| Role | Color | Use |
+| Token | Value | Role |
 | --- | --- | --- |
-| Graphite | `#14191B` | Page background |
-| Slate | `#20282B` | Experiment surfaces and diagram backplates |
-| Rule | `#3C494D` | Dividers and technical grid |
-| Chalk | `#EDF2EC` | Primary text and values |
-| Ash | `#AEBAB7` | Captions and secondary text |
-| Jade | `#77D9BB` | Active residues, changed bits, focus, and selected states |
+| Ink | `#010001` | Main background and clear space around figures |
+| Petrol | `#133336` | Full-width teaching sections and selected surfaces |
+| Deep teal | `#285F6B` | Secondary accents and hover surfaces |
+| Teal | `#367D8A` | Illustrated geometry and emphasis rules |
+| Paper | `#FFFFFF` | Primary reading and display text |
+| Muted | `#AEC1C2` | Supporting text and numeric labels |
+| Accent | `#9AC2C7` | Active residues, focus, links, and measured results |
+| Control | `#608286` | Controls and slider tracks |
+| Rule | `#29474B` | Decorative division lines |
 
-- Use **Instrument Serif** for the main page titles, **Source Sans 3** for controls and reading text, and **IBM Plex Mono** for numbers, digests, and compact data labels. Bundle only the needed font styles locally. KaTeX handles rendered notation.
-- Use a 48–96 px landing display scale, 36–60 px lab titles, 16–18 px body copy, and 14–16 px labels and data. Keep explanatory text to about 65 characters per line.
-- Use 4, 8, 12, 16, 24, 32, 48, and 64 px spacing steps. Cap the desktop content width around 1280 px. Give controls at least 44 px of target area. Square diagram edges and lightly softened controls establish different surfaces.
-- Pair accent states with labels, outlines, or shapes. Reserve the rule color for decorative dividers and use higher contrast outlines for interactive boundaries. Verify WCAG AA text contrast and visible focus in context.
+- Set the main display line in locally bundled Source Sans 3 at a bold weight. Pair it with Instrument Serif for editorial response lines and story headings. Use Source Sans 3 for body text and IBM Plex Mono for values and technical annotations. Use responsive `clamp()` scales and let content establish line breaks at narrow widths.
+- Use the ink background as space. Change the full section surface when the lesson changes. Use alignment, restrained rules, and figure captions to organize content.
+- The derived shades provide readable text and visible focus on ink and petrol. Pair semantic states with wording, indicators, or shape. Give controls at least a 44 px target and keep long values legible when reflowed.
 
-## Landing and navigation
+## Landing sequence
 
-Left-align the editorial introduction and experiment index. Center the mathematical figure inside its own bounds and align its controls with the figure caption. On narrow screens the introduction, figure, and list stack in reading order.
+1. **Opening and live figure.** The heading and modular dial share one composition. The Canvas draws binary digits and mathematical glyphs that settle toward a formation derived from the nonzero powers of 3 modulo 17. The 2.55-second opening yields to sparse ambient movement. The SVG, equation, and HTML controls reflect the actual calculation and are usable throughout.
+2. **Worked step.** A full-width petrol section follows the initial dial step from multiplication to reduction. Equations align as the reader scrolls on browsers with native view timelines. The same formulas are readable with static presentation. Native page scrolling and focus remain available.
+3. **Experiment index.** A large title anchors a compact list of RSA, Diffie–Hellman, and SHA-256. Each row uses a brief description and mathematical notation to identify the upcoming work.
 
-```text
-Desktop
-┌──────────────────────────────────────────────────────────────┐
-│ CipherLab                      RSA  Diffie–Hellman  SHA-256  │
-├───────────────────────┬──────────────────────────────────────┤
-│ Cryptography,         │           Modular residue dial       │
-│ one step at a time.   │           Computed SVG figure        │
-│ What you can explore  │     Previous  Exponent  Next         │
-│ Explore experiments   │          Current equation            │
-├───────────────────────┴──────────────────────────────────────┤
-│ Experiments                                                  │
-│ RSA                         What happens to a message?       │
-│ Diffie–Hellman              How do both parties agree?       │
-│ SHA-256                     What does one changed bit do?    │
-└──────────────────────────────────────────────────────────────┘
+The scene label identifies the Canvas as an ambient illustration. The dial is labeled “Computed live.” Never use decorative particle positions to report a value. The current SVG residue, textual equation, and accessibility announcement are derived from the same result.
 
-Mobile
-┌──────────────────────────┐
-│ CipherLab + lab links    │
-│ Introduction + action    │
-│ Residue dial + controls  │
-│ Experiment links         │
-└──────────────────────────┘
-```
+The Canvas uses 48 particles on narrow screens, 64 on detected modest hardware, and up to 112 elsewhere. Cap device pixel ratio and throttle ambient paints. Pause rendering when offscreen or hidden, and allow people to pause or resume it. Reduced motion omits the animated opening and scroll transforms and draws a still background. Avoid persistent decorative motion on lab pages.
 
-The dial plots the 16 nonzero residues modulo 17 in numerical order. The learner advances or rewinds the exponent of `3^k mod 17`, for `k = 0…16`. Highlight the current residue and draw the last transition, with the equivalent multiply-and-reduce calculation in the caption. The last step returns to 1 and completes the cycle. A link to Diffie–Hellman connects the same operation to a real protocol concept. Use a native slider or stepper controls for keyboard access and give the figure a current-value text equivalent.
-
-## Laboratory layouts
+## Lab inheritance
 
 | Lab | Composition | Interaction |
 | --- | --- | --- |
-| RSA | A worked calculation with inputs above or alongside a three-stage sequence for key setup, encryption, and decryption | Reveal Euclid, inverse, and square-and-multiply steps in place. Keep the result adjacent to the current action. |
-| Diffie–Hellman | Two labeled participant areas with a public channel between them, reflowed top-to-bottom on mobile | Progress from public-value generation to exchange to independent derivation. Only public values cross the channel in the diagram. |
-| SHA-256 | Two message editors above their digests, followed by a 16×16 bit comparison | Mark differing bits by fill and shape. Show the Hamming distance in text and expose a compact per-byte breakdown for keyboard and screen-reader users. |
+| RSA | A worked calculation with inputs alongside key setup, encryption, and decryption | Reveal Euclid, inverse, and square-and-multiply steps in place. Keep results alongside each action. |
+| Diffie–Hellman | Two participant areas around a public channel, stacked on mobile | Show public-value exchange followed by independent derivation. Send only public values across the visual channel. |
+| SHA-256 | Two message editors above their digests and a 16×16 comparison | Encode changed bits with color and shape and provide the Hamming distance and per-byte text breakdown. |
 
-Use shared form, error, equation, and navigation styles. Put formulas beside their inputs or outputs. Wrap long digests and confine wide traces to labeled scroll regions when they cannot reflow. Keep SVG diagrams out of the tab order when their controls and text equivalents are ordinary HTML. Announce meaningful calculation results without announcing individual animation frames.
-
-## Motion and design review
-
-Use short transitions when a learner advances the residue dial, exchanges a public value, or updates a comparison. Under reduced motion, show the next state and its text immediately. Keep the landing composition stationary until the user acts. The technical grid belongs inside the residue figure, where it provides a reference for movement.
-
-The first composition used a passive cipher motif and three equal feature panels. The residue dial replaces the motif with a mathematical action the reader can repeat, and a single experiment index gives each lab a distinct one-line question. The lab compositions carry the difference further by following the structure of each algorithm.
+Use the same dark tokens, accessible inputs, monospace values, and responsive editorial headings across the labs. Keep calculated state prominent. Give diagrams equivalent text and keep screen-reader announcements tied to meaningful changes. Let laboratory layouts reflow around their own calculations and preserve keyboard access when simplifying on mobile.

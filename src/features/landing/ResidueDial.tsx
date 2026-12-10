@@ -2,11 +2,10 @@ import { useId, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { modPow } from '../../crypto/numberTheory';
 import { experiments } from '../../app/experiments';
+import { residueExample } from './residueExample';
 
-const base = 3n;
-const modulus = 17n;
+const { base, modulus, initialExponent } = residueExample;
 const cycleLength = Number(modulus - 1n);
-const initialExponent = 4;
 const center = { x: 192, y: 154 };
 const orbitRadius = 109;
 
@@ -40,7 +39,6 @@ const graduations = Array.from({ length: 64 }, (_, index) => {
 });
 
 export function ResidueDial() {
-  const gridId = useId();
   const headingId = useId();
   const inputId = useId();
   const reduceMotion = useReducedMotion();
@@ -63,17 +61,11 @@ export function ResidueDial() {
     <figure className="residue-dial" aria-labelledby={headingId}>
       <div className="residue-header">
         <h2 id={headingId}>The modular dial</h2>
-        <span>Modulo {modulus.toString()}</span>
+        <span>Computed live</span>
       </div>
 
       <div className="residue-plot">
         <svg viewBox="0 0 384 308" className="residue-figure" aria-hidden="true">
-          <defs>
-            <pattern id={gridId} width="14" height="14" patternUnits="userSpaceOnUse">
-              <path d="M14 0H0V14" className="residue-grid" />
-            </pattern>
-          </defs>
-          <rect width="384" height="308" fill={`url(#${gridId})`} />
           <path className="residue-axis" d="M24 154H360M192 10V298" />
           <g className="residue-rings">
             <circle cx={center.x} cy={center.y} r={orbitRadius} />

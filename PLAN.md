@@ -1,6 +1,6 @@
 # CipherLab implementation plan
 
-**Status:** Phases 1 and 2 complete on 10 December 2026. Phase 3 is next.
+**Status:** Phases 1, 2, and 2.5 complete on 10 December 2026. Phase 3 is next.
 
 ## Repository and environment
 
@@ -15,6 +15,13 @@
 - A frontend subagent implemented and refined `src/features/landing/`. The main agent owned the shell, number theory, test harness, Playwright runs, screenshot review, and integration.
 - `npm run build` and `npm run typecheck` passed. `npm run test:unit -- --pool=threads` passed 3 mathematical tests using threads because the Windows sandbox denied a Vitest process fork. `npm run test:e2e -- --reporter=line` passed 3 tests in Edge with the original Playwright configuration, covering keyboard stepping, the computed result, navigation/focus, and reflow down to 320 px.
 - Inspected production-preview screenshots at 1440 × 900, 768 × 1024, and 390 × 844 and a capture after stepping the dial. The refinement pass balanced the desktop headline and moved the mobile controls fully into the initial 390 × 844 viewport. The final production preview reported no browser errors or failed requests in these captures.
+
+## Phase 2.5 creative direction
+
+- The landing page now follows a near-black opening, an oversized editorial headline alongside the live dial, a petrol worked-example section, and an asymmetrical experiment index. [DESIGN.md](DESIGN.md) defines the palette, typography, figure conventions, and how the laboratories should inherit them.
+- The Canvas introduction converges into a modular formation over 2.55 seconds of playback. Canvas motion is decorative, can be paused, and suspends offscreen and in hidden tabs. Reduced motion presents still graphics and equations without a scroll transform. The SVG dial and worked equations derive from the same example as before, with the user controls available during the opening.
+- One frontend subagent owned the Canvas component. The main agent owned its integration, shared styles, the worked example, regression checks, and the visual refinement.
+- Verified the Vite production build, TypeScript checks, 3 Vitest tests with the threads pool, and 4 Playwright tests in Edge. The new Playwright coverage exercises dial input during the opening, the handoff to ambient movement, pause and resume, offscreen suspension, the scroll-linked equation, and reduced motion. Inspected opening, desktop (1440 × 900), mobile (390 × 844), and scrolled production captures. The refinement improved headline spacing and kept mobile controls in the first screen at full contrast. The final production-preview checks reported no browser errors or failed requests.
 
 ## Architecture
 
@@ -63,6 +70,7 @@ The design and cryptography roles can work in parallel on a small agreed modular
 | --- | --- |
 | 1 · Planning | Complete and approved. Inspected the repository and toolchain and recorded the architecture, design, and ownership proposal. |
 | 2 · Shell and landing | Complete. Implemented and verified the static shell, landing dial, navigation, tokens, and responsive layout. |
+| 2.5 · Cinematic revision | Complete. Revised the shared palette and landing composition, added the Canvas opening and scroll-linked worked step, and repeated visual and functional verification. |
 | 3 · Laboratories | Add the three lab flows and their educational explanations. Run Vitest against modular arithmetic and its trace, RSA known vectors and edge cases, DH generator validation and both shared-secret calculations, SHA-256 known vectors, and bit order and Hamming counts. |
 | 4 · Independent review | QA covers valid and invalid lab flows, keyboard focus, reset and example behavior, reduced motion, and resize/reflow. Check for browser errors and network requests associated with experiment edits. Capture and inspect landing and lab pages at 1440 × 900, 768 × 1024, and 390 × 844. Exercise a narrow 320 px viewport for overflow. Use Playwright interaction captures to inspect the important before/after states. [Playwright configuration](https://playwright.dev/docs/test-configuration) |
 | 5 · Refinement and regression | Use the first visual pass to correct layout, typography, and contrast. Use the second for interaction clarity, wrapping, focus, and motion. Recapture and inspect affected views. Rerun production build, TypeScript checks, Vitest, and Playwright against the integrated app. |

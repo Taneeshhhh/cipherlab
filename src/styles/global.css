@@ -1,12 +1,15 @@
 @import 'tailwindcss';
 
 @theme static {
-  --color-graphite: #14191b;
-  --color-slate: #20282b;
-  --color-rule: #3c494d;
-  --color-chalk: #edf2ec;
-  --color-ash: #aebab7;
-  --color-jade: #77d9bb;
+  --color-ink: #010001;
+  --color-petrol: #133336;
+  --color-teal-deep: #285f6b;
+  --color-teal: #367d8a;
+  --color-paper: #ffffff;
+  --color-muted: #aec1c2;
+  --color-accent: #9ac2c7;
+  --color-rule: #29474b;
+  --color-control: #608286;
   --font-display: 'Instrument Serif', Georgia, serif;
   --font-sans: 'Source Sans 3 Variable', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
@@ -14,21 +17,21 @@
 
 :root {
   color-scheme: dark;
-  color: var(--color-chalk);
-  background: var(--color-graphite);
+  color: var(--color-paper);
+  background: var(--color-ink);
   font-family: var(--font-sans);
   font-synthesis: none;
   --site-gutter: clamp(20px, 4.5vw, 72px);
-  --site-max: 1280px;
+  --site-max: 1440px;
 }
 
 ::selection {
-  background: var(--color-jade);
-  color: var(--color-graphite);
+  background: var(--color-accent);
+  color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-jade);
+  outline: 2px solid var(--color-accent);
   outline-offset: 4px;
 }
 
@@ -69,8 +72,8 @@
   left: var(--site-gutter);
   padding: 10px 16px;
   border-radius: 3px;
-  background: var(--color-jade);
-  color: var(--color-graphite);
+  background: var(--color-accent);
+  color: var(--color-ink);
   transform: translateY(calc(-100% - 24px));
 }
 
@@ -112,7 +115,7 @@
 
 .site-brand svg {
   flex: none;
-  color: var(--color-jade);
+  color: var(--color-accent);
 }
 
 .site-nav {
@@ -125,7 +128,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--color-ash);
+  color: var(--color-muted);
   font-size: 15px;
   font-weight: 550;
   white-space: nowrap;
@@ -136,7 +139,7 @@
 .site-nav a:hover,
 .site-nav a:focus-visible,
 .site-nav a[aria-current] {
-  color: var(--color-jade);
+  color: var(--color-accent);
 }
 
 .site-nav a[aria-current] {
@@ -145,7 +148,7 @@
 
 .site-footer {
   border-top-width: 1px;
-  color: var(--color-ash);
+  color: var(--color-muted);
   font-size: 14px;
 }
 
@@ -154,12 +157,12 @@
 }
 
 .site-footer__inner > :first-child {
-  color: var(--color-chalk);
+  color: var(--color-paper);
   font-weight: 650;
 }
 
 .text-link {
-  color: var(--color-jade);
+  color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -181,7 +184,7 @@
 
 .experiment-preview .experiment-preview__status {
   margin-top: 40px;
-  color: var(--color-ash);
+  color: var(--color-muted);
   font-size: 16px;
 }
 
