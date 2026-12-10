@@ -167,7 +167,7 @@ export default function FoundationsLab() {
       }} />
       <section className="learning-notes" aria-labelledby="foundation-apply">
         <h2 id="foundation-apply">Apply the mathematics</h2>
-        <p className="lab-note">In <a className="text-link" href="#/rsa">RSA</a>, primes, the totient, and a modular inverse build the keys. In <a className="text-link" href="#/diffie-hellman">Diffie–Hellman</a>, modular powers compute the public values and shared secret. Prime fields provide a starting point for the planned <a className="text-link" href="#/ecc">elliptic curve</a> lab.</p>
+        <p className="lab-note">In <a className="text-link" href="#/rsa">RSA</a>, primes, the totient, and a modular inverse build the keys. In <a className="text-link" href="#/diffie-hellman">Diffie–Hellman</a>, modular powers compute the public values and shared secret. Prime fields provide a starting point for the <a className="text-link" href="#/ecc">elliptic curve</a> lab.</p>
       </section>
     </article>
   );

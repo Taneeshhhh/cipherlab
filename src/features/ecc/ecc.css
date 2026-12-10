@@ -1,0 +1,97 @@
+.ecc-page .lab-hero h1 {
+  max-width: 13ch;
+  font-size: clamp(3.35rem, 8.5vw, 8.25rem);
+}
+
+.ecc-switch { margin-top: clamp(1.5rem, 4vw, 3rem); }
+
+.curve-figure {
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  background: var(--color-ink);
+}
+
+.curve-figure svg { display: block; width: 100%; }
+.curve-figure svg text { fill: var(--color-muted); font: 13px var(--font-mono); }
+.curve-figure figcaption {
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--color-rule);
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.curve-grid { stroke: var(--color-rule); stroke-width: 0.65; }
+.curve-axis { stroke: var(--color-teal); }
+.curve-trace { fill: none; stroke: var(--color-accent); stroke-width: 1.5; }
+.curve-construction { stroke: var(--color-paper); stroke-width: 1; stroke-dasharray: 4 3; }
+.curve-reflect { stroke: var(--color-accent); stroke-dasharray: 2 3; }
+.curve-marker circle { stroke: var(--color-paper); stroke-width: 1.4; }
+.curve-result circle { stroke: var(--color-accent); stroke-width: 2.5; }
+.curve-marker circle:not([fill]), .curve-result circle:not([fill]) { fill: var(--color-ink); }
+.curve-dot { fill: var(--color-teal); }
+.curve-figure svg .curve-marker text,
+.curve-figure svg .curve-result text { fill: var(--color-paper); paint-order: stroke; stroke: var(--color-ink); stroke-width: 4px; }
+.curve-figure svg .curve-result text { fill: var(--color-accent); font-weight: 700; }
+.ecc-coordinates { color: var(--color-muted); font: 0.875rem var(--font-mono); }
+
+.ecdh-exercise,
+.ecdh-standard {
+  padding-block: clamp(1.75rem, 5vw, 4rem);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.ecdh-exercise > * + *,
+.ecdh-standard > div > * + * { margin-top: 1rem; }
+
+.ecdh-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1fr);
+  border-block: 1px solid var(--color-rule);
+}
+
+.ecdh-participant {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: clamp(0.9rem, 3vw, 2rem);
+  background: var(--color-petrol);
+}
+
+.ecdh-participant h3 { font: 400 clamp(2rem, 5vw, 3.5rem) / 0.95 var(--font-display); }
+.ecdh-participant dl { display: grid; gap: 0.7rem; }
+.ecdh-participant dd { color: var(--color-paper); font-family: var(--font-mono); }
+.ecc-tag { color: var(--color-accent); font: 0.75rem / 1.5 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase; }
+.ecc-tag--private { color: var(--color-paper); }
+.lab-equation .ecc-tag { display: block; margin-bottom: 0.25rem; }
+
+.ecdh-channel {
+  display: grid;
+  align-content: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 1rem clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.ecdh-rail { position: relative; min-height: 1.65rem; color: var(--color-accent); font: 0.8125rem var(--font-mono); }
+.ecdh-rail::before { position: absolute; inset: 50% 0 auto; border-top: 1px dashed var(--color-teal); content: ''; }
+.ecdh-rail span { position: absolute; top: 50%; left: 50%; padding: 0.15rem 0.3rem; background: var(--color-ink); transform: translate(-50%, -50%); white-space: nowrap; }
+.ecdh-channel[data-transmitted='true'] .ecdh-rail span { animation: ecdh-transmit 700ms ease-out both; }
+.ecdh-channel[data-transmitted='true'] .ecdh-rail--reverse span { animation-direction: reverse; }
+
+@keyframes ecdh-transmit {
+  from { left: 12%; }
+  to { left: 88%; }
+}
+
+.ecdh-standard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr); gap: 1.5rem clamp(1.5rem, 6vw, 5rem); }
+.ecdh-standard > div:last-child { align-self: center; }
+
+@media (max-width: 42rem) {
+  .ecdh-diagram, .ecdh-standard { grid-template-columns: minmax(0, 1fr); }
+  .ecc-page .workbench-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+  .curve-figure svg text { font-size: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecdh-channel[data-transmitted='true'] .ecdh-rail span { animation: none; }
+}

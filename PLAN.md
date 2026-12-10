@@ -1,6 +1,6 @@
 # CipherLab implementation plan
 
-**Status:** Phases 4B and 4C are complete on 10 December 2026. The foundations, classical, AES-128, and block-mode workbenches are available. ECC remains planned.
+**Status:** Phase 4D is complete on 10 December 2026. The elliptic curve and ECDH laboratories are available alongside the existing workbenches.
 
 ## Repository and environment
 
@@ -79,6 +79,14 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 - The bundled grayscale padlock illustrates ECB's repeated-block leakage by rendering actual ciphertext bytes as pixels. CBC's image contains only the ciphertext bytes that fit, so the extra padding block is outside the picture. DES and Triple DES appear as historical notes. [FIPS 197](https://csrc.nist.gov/pubs/fips/197/final), [SP 800-38A](https://csrc.nist.gov/pubs/sp/800/38/a/final), and [SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final)
 - Verified the production build, TypeScript, 67 Vitest tests, and 12 Edge Playwright tests. Coverage includes published intermediate states and mode vectors, tag verification and rejection, and the image exhibit. Inspected desktop and mobile production captures. Both routes fit the checked viewports and stayed same-origin during the preview interactions.
 
+### Phase 4D elliptic curves and ECDH
+
+- The ECC lab at `#/ecc` plots short Weierstrass curves. The real-number view draws the secant or tangent, marks its third intersection, and shows the reflection. Numeric controls duplicate plot selection. Inputs use integer coefficients and bounded decimal coordinates, with floating-point arithmetic for intuition.
+- The prime-field view uses exact BigInt coordinates and shared modular inverses. It validates prime moduli from 5 to 97 and the nonzero discriminant, represents the identity as `null`, and traces addition, reflection, and double-and-add. The discrete-log exercise searches the selected point's small cyclic subgroup. The lesson connects ECDH key agreement, ECDSA signatures, certificate trust, and TLS 1.3. [RFC 6090](https://www.rfc-editor.org/rfc/rfc6090.html)
+- The ECDH lab at `#/ecdh` exchanges only public points in an animated local simulation. Alice and Bob derive their shared point independently. A separate Web Crypto exercise generates fresh P-256 pairs and reports whether the raw 256-bit outputs agree, without displaying the keys or shared bytes. A real protocol needs peer authentication and key derivation. [Web Crypto deriveBits](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveBits) · [TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html)
+- The independent small-field reference checks all 361 addition pairs and 741 scalar multiplications on the 19-element worked curve. Known examples cover doubling, order, shared-secret derivation, singular curves, invalid points, the identity, and vertical tangents. ElGamal and Rabin have planned catalog entries.
+- Verified the production build, TypeScript, 75 Vitest tests, and 14 Edge Playwright tests. Inspected desktop and mobile production screenshots and refined the real curve's axis crossings and the mobile plot labels. Production interactions fit down to 320 px and showed no browser errors or external requests.
+
 ### Reuse patterns and extraction points
 
 | Pattern | Start with | Reuse when justified |
@@ -94,7 +102,7 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 
 | Release | Scope and recommended order | Complexity |
 | --- | --- | --- |
-| 1 | RSA, Diffie–Hellman, SHA-256, and AES-128 are available. Next add ECC point addition, scalar multiplication, and finite-field examples. | High for ECC because it adds point arithmetic and a new visual representation. |
+| 1 | RSA, Diffie–Hellman, SHA-256, AES-128, ECC, and ECDH are available. | Delivered. |
 | 2 | The foundations, classical, and block-mode workbenches are available. Add standalone Euler and Fermat theorem lessons, HMAC, and digital signatures including RSA signatures and ECDSA. | Medium to high for API use and signature explanation. |
 | 3 | Start with PKI, X.509 certificates, and trust chains. Add challenge-response and Kerberos as isolated models. Finish with the TLS 1.3 handshake after certificate and key-exchange concepts are covered. | High. Each protocol needs a verified event model, synthetic fixtures, and a clear separation of trust decisions and presentation. |
 | 4 | Start with conceptual homomorphic computation and Shamir's secret sharing. Add introductory post-quantum cryptography and zero-knowledge proofs. Introduce real partial homomorphism before attempting a browser FHE demo. | High for teaching concepts and examples. Very high for real browser FHE, with feasibility and validation deciding scope. |
@@ -109,7 +117,7 @@ Deliver one usable lab at a time. Qualify historical or deliberately insecure mo
 | Classical cryptography | Release 2 workbench covers Caesar, Affine, Vigenère, Playfair, Hill, and rail-fence transposition. | |
 | Symmetric cryptography | AES in Release 1. ECB, CBC, CTR, and GCM in the implemented Release 2 mode lab, including an ECB image exhibit and DES and Triple DES historical notes. | A dedicated multimedia encryption lab. |
 | Asymmetric cryptography | RSA and ECC in Release 1, including point addition and scalar multiplication over finite fields. | ElGamal and Rabin. |
-| Key exchange | Diffie–Hellman in Release 1. | ECDH after ECC. |
+| Key exchange | Diffie–Hellman and ECDH in Release 1. | Hybrid key establishment. |
 | Integrity and authenticity | SHA-256 and avalanche in Release 1. HMAC, digital signatures, RSA signatures, and ECDSA in Release 2. | SHA-3 and historical MD5 and SHA-1. |
 | Identity and trust | Release 3 covers challenge-response, PKI, X.509, trust chains and verification, and Kerberos tickets. | |
 | Secure communication | TLS 1.3 handshake in Release 3. | Hybrid encryption, IPsec, and isolated defensive network concepts. |

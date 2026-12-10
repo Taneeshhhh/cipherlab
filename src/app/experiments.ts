@@ -53,7 +53,7 @@ const definitions: readonly ExperimentDefinition[] = [
     status: 'available', load: () => import('../features/diffie-hellman/DiffieHellmanLab'), mode: 'mixed', notation: 'gᵃᵇ mod p',
     summary: 'See how two people arrive at the same secret over a public channel.',
     limitations: 'The arithmetic uses small teaching groups and the exchange is local. Unauthenticated Diffie–Hellman provides no peer identity.',
-    prerequisites: ['Prime numbers', 'Modular exponentiation'], related: ['prime-numbers', 'ecc', 'tls'],
+    prerequisites: ['Prime numbers', 'Modular exponentiation'], related: ['prime-numbers', 'ecdh', 'tls'],
   },
   {
     id: 'hashing', title: 'SHA-256', category: 'integrity', release: 1, difficulty: 'Introductory',
@@ -71,10 +71,31 @@ const definitions: readonly ExperimentDefinition[] = [
   },
   {
     id: 'ecc', title: 'Elliptic curve cryptography', category: 'asymmetric', release: 1, difficulty: 'Advanced',
-    status: 'planned', mode: 'computation',
+    status: 'available', load: () => import('../features/ecc/EccLab'), mode: 'computation', notation: 'y² = x³ + ax + b',
     summary: 'Connect geometric point addition with scalar multiplication over finite fields.',
     limitations: 'Small curves are for visualisation. Production operations require approved curves and established APIs.',
-    prerequisites: ['Modular inverses', 'Finite fields'], related: ['diffie-hellman', 'digital-signatures'],
+    prerequisites: ['Modular inverses', 'Finite fields'], related: ['prime-numbers', 'ecdh', 'digital-signatures', 'pki', 'tls'],
+  },
+  {
+    id: 'ecdh', title: 'Elliptic curve Diffie–Hellman', category: 'key-exchange', release: 1, difficulty: 'Advanced',
+    status: 'available', load: () => import('../features/ecc/EcdhLab'), mode: 'mixed', notation: 'a(bG) = b(aG)',
+    summary: 'Follow two independent scalar multiplications to a shared point, then run a P-256 exchange in your browser.',
+    limitations: 'The toy group exposes intermediate values. The Web Crypto demonstration runs locally. Both exchanges illustrate key agreement without peer authentication.',
+    prerequisites: ['Elliptic curve point addition', 'Scalar multiplication'], related: ['ecc', 'diffie-hellman', 'digital-signatures', 'pki', 'tls'],
+  },
+  {
+    id: 'elgamal', title: 'ElGamal encryption', category: 'asymmetric', release: 'future', difficulty: 'Advanced',
+    status: 'planned', mode: 'computation',
+    summary: 'Explore how an ephemeral scalar randomises public-key encryption.',
+    limitations: 'Textbook ElGamal is malleable. Small example groups are for teaching.',
+    prerequisites: ['Cyclic groups', 'Diffie–Hellman'], related: ['diffie-hellman', 'ecc'],
+  },
+  {
+    id: 'rabin', title: 'Rabin cryptosystem', category: 'asymmetric', release: 'future', difficulty: 'Advanced',
+    status: 'planned', mode: 'computation',
+    summary: 'Square a message modulo a composite and explore the ambiguity of its square roots.',
+    limitations: 'Textbook squaring is deterministic. Recovering the intended message requires disambiguating the roots.',
+    prerequisites: ['Prime numbers', 'Chinese remainder theorem'], related: ['prime-numbers', 'rsa'],
   },
   {
     id: 'prime-numbers', title: 'Mathematical foundations', category: 'foundations', release: 2, difficulty: 'Introductory',
@@ -137,7 +158,7 @@ const definitions: readonly ExperimentDefinition[] = [
     status: 'planned', mode: 'simulation',
     summary: 'Trace how a handshake combines key establishment, authentication, and transcript verification.',
     limitations: 'This protocol model runs locally with synthetic endpoints and keys.',
-    prerequisites: ['Key exchange', 'Digital signatures', 'Certificate chains'], related: ['diffie-hellman', 'pki'],
+    prerequisites: ['Key exchange', 'Digital signatures', 'Certificate chains'], related: ['diffie-hellman', 'ecdh', 'pki'],
   },
   {
     id: 'homomorphic-encryption', title: 'Homomorphic encryption', category: 'advanced', release: 4, difficulty: 'Advanced',

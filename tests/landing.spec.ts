@@ -1,6 +1,63 @@
 import { expect, test } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
 
+test('explores real geometry and the prime-field group with keyboard controls', async ({ page }) => {
+  await page.goto(`${url}#/ecc`);
+  const result = page.getByLabel('Curve result');
+  await expect(result).toHaveText('R = (1, -1)');
+  await expect(page.getByRole('img', { name: /Real elliptic curve/ })).toBeVisible();
+  await page.getByLabel('Operation', { exact: true }).selectOption('double');
+  await expect(result).toHaveText('R = (3, -5)');
+  await page.getByLabel('Operation', { exact: true }).selectOption('reflect');
+  await expect(result).toHaveText('R = (-1, -1)');
+  await page.getByLabel('Operation', { exact: true }).selectOption('multiply');
+  await expect(result).toHaveText('R = (0.25, 0.875)');
+  await page.getByLabel('x for P', { exact: true }).fill('-5');
+  await expect(page.getByRole('alert')).toContainText('negative');
+  await expect(result).toHaveCount(0);
+  await page.getByRole('button', { name: 'Prime field' }).press('Enter');
+  await expect(result).toHaveText('R = (10, 6)');
+  await expect(page.getByRole('img', { name: /field modulo 17/ })).toBeVisible();
+  await page.getByLabel('Point Q', { exact: true }).selectOption('(5, 16)');
+  await expect(result).toHaveText('R = ∞');
+  await page.getByLabel('Operation', { exact: true }).selectOption('log');
+  await expect(result).toHaveText('Find k for R = (9, 16)');
+  await page.getByRole('slider', { name: 'Calculation step' }).press('End');
+  await expect(page.getByText('Try 5P = (9, 16). Matches the target.')).toBeVisible();
+  await page.getByLabel('Prime p').fill('15');
+  await expect(page.getByRole('alert')).toContainText('prime p from 5 to 97');
+  await expect(result).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reset example' }).click();
+  await expect(result).toHaveText('R = (10, 6)');
+  await page.getByRole('link', { name: 'ECDH', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Elliptic curve Diffie–Hellman' })).toBeVisible();
+});
+
+test('exchanges toy ECDH points and compares fresh Web Crypto P-256 secrets', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await page.goto(`${url}#/ecdh`);
+  await page.getByRole('button', { name: 'Generate public points' }).click();
+  await expect(page.getByText('Bob received', { exact: false })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Exchange public points' }).click();
+  await expect(page.getByText('Bob received A = (9, 16). Alice received B = (0, 6).')).toBeVisible();
+  const packet = page.locator('.ecdh-rail span').first();
+  await expect(packet).toHaveCSS('animation-name', 'ecdh-transmit');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(packet).toHaveCSS('animation-name', 'none');
+  await page.getByRole('button', { name: 'Derive shared point' }).click();
+  await expect(page.getByLabel('ECDH result')).toHaveText('Shared point (10, 11)');
+  await page.getByLabel('Private scalar a', { exact: true }).fill('19');
+  await expect(page.getByLabel('ECDH result')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Generate public points' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Compare browser secrets' }).click();
+  await expect(page.getByText('Both sides independently derived the same 256 bits.')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 let server: ViteDevServer;
 let url: string;
 
