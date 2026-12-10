@@ -303,6 +303,67 @@ test('SHA-256 updates live digests and supports pointer, keyboard, and mobile bi
   await expect(page.getByText('Hamming distance · 48.44% changed')).toBeVisible();
 });
 
+test('SHA-256 hashes exact flipped bytes and separates input and digest differences', async ({ page }) => {
+  await page.goto(`${url}#/hashing`);
+  await page.getByLabel('Message A', { exact: true }).fill('è');
+  await page.getByRole('button', { name: 'Flip an input bit' }).click();
+  const bit = page.getByRole('slider', { name: 'Input bit to flip' });
+  await bit.press('Home');
+  for (let step = 0; step < 8; step++) await bit.press('ArrowRight');
+  await expect(page.getByText('10101000 → 00101000')).toBeVisible();
+  await expect(page.getByText('Input distance · 1 of 16 bits changed')).toBeVisible();
+  const digest = page.getByLabel('SHA-256 digest B');
+  await expect(digest).toHaveText(/^[a-f0-9]{64}$/);
+  await page.getByRole('button', { name: 'Binary digest B' }).click();
+  await expect(digest).toHaveText(/^(?:[01]{8} ){31}[01]{8}$/);
+  await page.getByRole('button', { name: 'Match messages' }).click();
+  await expect(page.getByText('Input distance · 0 of 16 bits changed')).toBeVisible();
+  await expect(page.getByText('Hamming distance · 0.00% changed')).toBeVisible();
+});
+
+test('HMAC verifies an original message and rejects a modified copy with the same tag', async ({ page }) => {
+  await page.goto(`${url}#/hmac`);
+  await expect(page.getByRole('button', { name: 'Verify tag' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Generate shared key' }).click();
+  await page.getByRole('button', { name: 'Compute tag' }).click();
+  await expect(page.getByText('32 tag bytes')).toBeVisible();
+  await page.getByRole('button', { name: 'Verify tag' }).click();
+  const verdict = page.getByRole('status', { name: 'Verification result' });
+  await expect(verdict).toContainText('Verification passed.');
+  await page.getByRole('button', { name: 'Modify received message' }).click();
+  await page.getByRole('button', { name: 'Verify tag' }).click();
+  await expect(verdict).toContainText('Verification failed.');
+  await page.getByRole('button', { name: 'Restore original message' }).click();
+  await page.getByRole('button', { name: 'Verify tag' }).click();
+  await expect(verdict).toContainText('Verification passed.');
+});
+
+test('RSA-PSS and ECDSA generate fresh keys and reject edited signed messages', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(`${url}#/digital-signatures`);
+  for (const [scheme, size] of [['RSA-PSS', 256], ['ECDSA', 64]] as const) {
+    await page.getByRole('button', { name: scheme, exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Sign message' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Generate example key pair' }).click();
+    await expect(page.getByText('Public key fingerprint · SHA-256 of SPKI')).toBeVisible();
+    await page.getByRole('button', { name: 'Sign message' }).click();
+    await expect(page.getByText(`${size} signature bytes`)).toBeVisible();
+    if (scheme === 'ECDSA') {
+      await page.getByText('Inspect signature bytes').click();
+      await expect(page.getByText('r · 32 bytes')).toBeVisible();
+      await expect(page.getByText('s · 32 bytes')).toBeVisible();
+    }
+    const verdict = page.getByRole('status', { name: 'Verification result' });
+    await page.getByRole('button', { name: 'Verify signature' }).click();
+    await expect(verdict).toContainText('Verification passed.');
+    await page.getByLabel('Received message').fill('Changed after signing.');
+    await page.getByRole('button', { name: 'Verify signature' }).click();
+    await expect(verdict).toContainText('Verification failed.');
+  }
+  expect(errors).toEqual([]);
+});
+
 test('foundations traces all nine exercises and updates diagrams from input', async ({ page }) => {
   await page.goto(`${url}#/prime-numbers`);
   const exercise = page.getByLabel('Exercise', { exact: true });

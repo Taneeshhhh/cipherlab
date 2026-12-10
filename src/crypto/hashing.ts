@@ -21,12 +21,40 @@ export function bytesToBinary(bytes: Uint8Array): string {
 /** Compute SHA-256 on the UTF-8 bytes accepted by the platform's TextEncoder. */
 export async function sha256(text: string): Promise<Sha256Digest> {
   if (typeof text !== 'string') throw new TypeError('The message must be a string.');
+  return sha256Bytes(new TextEncoder().encode(text));
+}
+
+/** Hash exact bytes, including sequences that cannot be decoded as UTF-8. */
+export async function sha256Bytes(input: Uint8Array<ArrayBuffer>): Promise<Sha256Digest> {
+  assertBytes(input);
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) {
     throw new Error('SHA-256 is unavailable. A secure context with Web Crypto is required.');
   }
-  const bytes = new Uint8Array(await subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  const bytes = new Uint8Array(await subtle.digest('SHA-256', input));
   return { bytes, hex: bytesToHex(bytes), binary: bytesToBinary(bytes) };
+}
+
+export function flipBit(bytes: Uint8Array, index: number) {
+  assertBytes(bytes);
+  if (!Number.isInteger(index) || index < 0 || index >= bytes.length * 8) throw new RangeError('Choose a bit within the message.');
+  const copy = new Uint8Array(bytes);
+  copy[Math.floor(index / 8)] ^= 0x80 >> (index % 8);
+  return copy;
+}
+
+/** Count actual input changes without creating an entry for each bit. */
+export function inputBitDistance(left: Uint8Array, right: Uint8Array) {
+  if (left.length !== right.length) return null;
+  let distance = 0;
+  for (const [index, byte] of left.entries()) {
+    let xor = byte ^ right[index];
+    while (xor) {
+      xor &= xor - 1;
+      distance++;
+    }
+  }
+  return distance;
 }
 
 type Bit = 0 | 1;

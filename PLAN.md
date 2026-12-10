@@ -1,6 +1,6 @@
 # CipherLab implementation plan
 
-**Status:** Phase 4D is complete on 10 December 2026. The elliptic curve and ECDH laboratories are available alongside the existing workbenches.
+**Status:** Phase 4E is complete on 10 December 2026. The SHA-256 workbench includes a raw-bit experiment, and the HMAC and digital signature labs are available.
 
 ## Repository and environment
 
@@ -87,6 +87,14 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 - The independent small-field reference checks all 361 addition pairs and 741 scalar multiplications on the 19-element worked curve. Known examples cover doubling, order, shared-secret derivation, singular curves, invalid points, the identity, and vertical tangents. ElGamal and Rabin have planned catalog entries.
 - Verified the production build, TypeScript, 75 Vitest tests, and 14 Edge Playwright tests. Inspected desktop and mobile production screenshots and refined the real curve's axis crossings and the mobile plot labels. Production interactions fit down to 320 px and showed no browser errors or external requests.
 
+### Phase 4E integrity and authenticity
+
+- The SHA-256 workbench compares exact UTF-8 input bytes, reports distinct input and output distances, and displays hex or binary digests. The bit picker copies and inverts one bit of message A for the second hash. The second input remains raw bytes, including when the inversion produces an invalid UTF-8 sequence.
+- HMAC uses a fresh, non-exportable 256-bit key and SHA-256. The signature lab uses non-exportable private keys and implements RSA-PSS with RSA-2048, SHA-256 and a 32-byte salt, plus ECDSA with P-256 and SHA-256. Both experiments let the verifier edit the received message while keeping the original tag or signature, then restore it and verify again. The platform handles key generation, signing and verification locally through Web Crypto. [Web Crypto signing API](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/sign)
+- The learning notes compare hashing, encryption, tags, and signatures. They cover trusted key bindings, shared key custody, replay, and the limits of non-repudiation. MD5 and SHA-1 are historical notes with known collision weaknesses. SHA-3 remains planned. Native SHA3-256 was unavailable in the Edge check, and the potential browser library was absent from the offline package cache.
+- Tests cover RFC 4231 HMAC vectors, signature interoperability with Node's separate verification API, wrong keys, altered messages and proof bytes, empty messages, Unicode and exact byte flips. [RFC 4231](https://www.rfc-editor.org/rfc/rfc4231.html)
+- Verified the production build, TypeScript, 81 Vitest tests, and 17 Edge Playwright tests. Inspected desktop and mobile production screenshots and moved the input-bit selector next to its mode control. Preview interactions fit down to 320 px with no browser errors or external requests.
+
 ### Reuse patterns and extraction points
 
 | Pattern | Start with | Reuse when justified |
@@ -103,7 +111,7 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 | Release | Scope and recommended order | Complexity |
 | --- | --- | --- |
 | 1 | RSA, Diffie–Hellman, SHA-256, AES-128, ECC, and ECDH are available. | Delivered. |
-| 2 | The foundations, classical, and block-mode workbenches are available. Add standalone Euler and Fermat theorem lessons, HMAC, and digital signatures including RSA signatures and ECDSA. | Medium to high for API use and signature explanation. |
+| 2 | The foundations, classical, and block-mode workbenches are available, along with HMAC, RSA-PSS, and ECDSA. Standalone Euler and Fermat theorem lessons remain planned. | Medium for interactive theorem lessons. |
 | 3 | Start with PKI, X.509 certificates, and trust chains. Add challenge-response and Kerberos as isolated models. Finish with the TLS 1.3 handshake after certificate and key-exchange concepts are covered. | High. Each protocol needs a verified event model, synthetic fixtures, and a clear separation of trust decisions and presentation. |
 | 4 | Start with conceptual homomorphic computation and Shamir's secret sharing. Add introductory post-quantum cryptography and zero-knowledge proofs. Introduce real partial homomorphism before attempting a browser FHE demo. | High for teaching concepts and examples. Very high for real browser FHE, with feasibility and validation deciding scope. |
 
@@ -118,7 +126,7 @@ Deliver one usable lab at a time. Qualify historical or deliberately insecure mo
 | Symmetric cryptography | AES in Release 1. ECB, CBC, CTR, and GCM in the implemented Release 2 mode lab, including an ECB image exhibit and DES and Triple DES historical notes. | A dedicated multimedia encryption lab. |
 | Asymmetric cryptography | RSA and ECC in Release 1, including point addition and scalar multiplication over finite fields. | ElGamal and Rabin. |
 | Key exchange | Diffie–Hellman and ECDH in Release 1. | Hybrid key establishment. |
-| Integrity and authenticity | SHA-256 and avalanche in Release 1. HMAC, digital signatures, RSA signatures, and ECDSA in Release 2. | SHA-3 and historical MD5 and SHA-1. |
+| Integrity and authenticity | SHA-256 and avalanche in Release 1. HMAC, RSA-PSS, ECDSA, and historical notes on MD5 and SHA-1 in Release 2. | SHA-3. |
 | Identity and trust | Release 3 covers challenge-response, PKI, X.509, trust chains and verification, and Kerberos tickets. | |
 | Secure communication | TLS 1.3 handshake in Release 3. | Hybrid encryption, IPsec, and isolated defensive network concepts. |
 | Advanced cryptography | Release 4 covers partial homomorphism, Shamir's secret sharing, introductory post-quantum cryptography, and zero-knowledge concepts. | Fully homomorphic computation depends on the browser feasibility check below. |
