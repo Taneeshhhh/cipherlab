@@ -1,6 +1,6 @@
 # CipherLab implementation plan
 
-**Status:** Phase 4E is complete on 10 December 2026. The SHA-256 workbench includes a raw-bit experiment, and the HMAC and digital signature labs are available.
+**Status:** Phase 4F is complete on 10 December 2026. Challenge-response, PKI, Kerberos, and TLS 1.3 are available as local educational simulations.
 
 ## Repository and environment
 
@@ -95,13 +95,20 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 - Tests cover RFC 4231 HMAC vectors, signature interoperability with Node's separate verification API, wrong keys, altered messages and proof bytes, empty messages, Unicode and exact byte flips. [RFC 4231](https://www.rfc-editor.org/rfc/rfc4231.html)
 - Verified the production build, TypeScript, 81 Vitest tests, and 17 Edge Playwright tests. Inspected desktop and mobile production screenshots and moved the input-bit selector next to its mode control. Preview interactions fit down to 320 px with no browser errors or external requests.
 
+### Phase 4F identity, trust and secure communication
+
+- Pure models under `src/protocols/` produce typed steps for a shared SVG sequence player. The player supports next, previous, play, pause, reset, and three speeds. Each message opens an inspector with its actors, fields, and local decision. Mobile readers can select a step beside the playback controls. Reduced motion keeps arrows static.
+- Challenge-response compares HMAC and signature proofs against pending, different, and consumed nonces. PKI traces issuance and checks a symbolic X.509 path, exact DNS SAN, validity, and simulated revocation. Five fixtures isolate trusted, expired, mismatched, untrusted, and revoked outcomes. [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html#replay) · [RFC 5280](https://www.rfc-editor.org/rfc/rfc5280.html#section-6) · [RFC 9525](https://www.rfc-editor.org/rfc/rfc9525.html#section-6)
+- Kerberos models the AS, TGS, and application exchanges with separate ticket and session-key recipients. The service checks model ticket lifetime, clock skew, and prior use, then applies its access policy separately. TLS follows a full server-authenticated handshake with fresh P-256 ECDHE, transcript-bound HKDF, CertificateVerify, both Finished messages, and AEAD record protection. An untrusted root stops the simulated handshake before application traffic. [RFC 4120](https://www.rfc-editor.org/rfc/rfc4120.html#section-3) · [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1)
+- Verified the production build, TypeScript, 91 Vitest tests, and 20 Edge Playwright tests. Inspected desktop and mobile production captures. All four routes fit down to 320 px and stayed same-origin with no browser errors during preview interactions.
+
 ### Reuse patterns and extraction points
 
 | Pattern | Start with | Reuse when justified |
 | --- | --- | --- |
 | Equations, validation, and example presets | RSA renders validated BigInt values, the existing Euclidean and modular-power traces, and one local preset | Reuse equation, field-error, and preset conventions in Diffie–Hellman. Bring in KaTeX when formulas warrant it. |
 | Steps and playback | RSA presents one selected trace row alongside its result | Share controls after Diffie–Hellman exercises the same selection, reset, and reduced-motion behavior. Keep mathematical trace types separate. |
-| Protocol sequences and data visibility | Diffie–Hellman labels its public channel and local participant traces | Reuse participant and message patterns in the isolated Release 3 models. Keep simulation credentials and private data inside local state. |
+| Protocol sequences and data visibility | Release 3 shares the sequence player and message inspector across four typed traces | Keep protocol decisions in the independent models. Extend the player only when another experiment needs a concrete capability. |
 | Bytes, bits, and matrices | SHA-256 renders existing per-bit differences. AES introduces its state matrix | Share byte formatting and legends once both exist. Keep matrix transforms tied to their concrete AES or Hill operations. |
 | Graphs | ECC adds finite-field point addition and scalar multiplication with keyboard-operable controls and text results | Extract axes, labels, and selection behavior after a second graph uses them. Keep the landing dial independent. |
 | Certificate hierarchies | PKI shows a local trust path and per-certificate verification outcomes | Reuse the same certificate fixtures and decisions in TLS. Keep displayed relationships separate from path-validation logic. |
@@ -112,7 +119,7 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 | --- | --- | --- |
 | 1 | RSA, Diffie–Hellman, SHA-256, AES-128, ECC, and ECDH are available. | Delivered. |
 | 2 | The foundations, classical, and block-mode workbenches are available, along with HMAC, RSA-PSS, and ECDSA. Standalone Euler and Fermat theorem lessons remain planned. | Medium for interactive theorem lessons. |
-| 3 | Start with PKI, X.509 certificates, and trust chains. Add challenge-response and Kerberos as isolated models. Finish with the TLS 1.3 handshake after certificate and key-exchange concepts are covered. | High. Each protocol needs a verified event model, synthetic fixtures, and a clear separation of trust decisions and presentation. |
+| 3 | Challenge-response, PKI, Kerberos, and TLS 1.3 are available as isolated lab models. | Delivered. |
 | 4 | Start with conceptual homomorphic computation and Shamir's secret sharing. Add introductory post-quantum cryptography and zero-knowledge proofs. Introduce real partial homomorphism before attempting a browser FHE demo. | High for teaching concepts and examples. Very high for real browser FHE, with feasibility and validation deciding scope. |
 
 Deliver one usable lab at a time. Qualify historical or deliberately insecure modes in the lesson itself. Use established browser APIs or libraries for production-style operations. PKI, Kerberos, TLS, and network-security lessons use fictional participants, local state, and synthetic credentials. User-entered cryptographic data remains on the device.

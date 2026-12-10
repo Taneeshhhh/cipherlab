@@ -364,6 +364,79 @@ test('RSA-PSS and ECDSA generate fresh keys and reject edited signed messages', 
   expect(errors).toEqual([]);
 });
 
+test('protocol playback advances, pauses and resets while challenge scenarios change the verdict', async ({ page }) => {
+  await page.goto(`${url}#/challenge-response`);
+  const player = page.getByRole('region', { name: 'Message sequence' });
+  const current = player.getByRole('status');
+  await expect(current).toHaveText('Step 1 of 3 · Issue challenge');
+  await page.clock.install();
+  await player.getByRole('combobox', { name: /Speed/ }).selectOption('2');
+  await player.getByRole('button', { name: 'Play', exact: true }).click();
+  await page.clock.fastForward(1300);
+  await expect(current).toHaveText('Step 2 of 3 · Return MAC');
+  await player.getByRole('button', { name: 'Pause' }).click();
+  await page.clock.fastForward(4000);
+  await expect(current).toHaveText('Step 2 of 3 · Return MAC');
+  await player.getByRole('button', { name: 'Next step' }).click();
+  await expect(player.getByText('Accept once')).toBeVisible();
+  await player.getByRole('button', { name: 'Previous step' }).click();
+  await expect(current).toHaveText('Step 2 of 3 · Return MAC');
+  await player.getByRole('button', { name: 'Reset' }).click();
+  await expect(current).toHaveText('Step 1 of 3 · Issue challenge');
+  await page.getByLabel('Proof method').selectOption('signature');
+  await page.getByLabel('Scenario').selectOption('old-response');
+  await player.getByRole('button', { name: 'Return signature' }).press('Enter');
+  await expect(player.getByText('Signature made with the private key')).toBeVisible();
+  await player.getByRole('button', { name: 'Check proof and freshness' }).press('Enter');
+  await expect(player.getByText('The proof belongs to a different challenge.')).toBeVisible();
+});
+
+test('PKI distinguishes trusted, expired, mismatched, untrusted and revoked certificate paths', async ({ page }) => {
+  await page.goto(`${url}#/pki`);
+  const player = page.getByRole('region', { name: 'Message sequence' });
+  await player.getByRole('button', { name: 'Request certificate (CSR)' }).click();
+  await expect(player.getByText('Archive service private key')).toBeVisible();
+  for (const [scenario, result] of [
+    ['trusted', 'Accepted'], ['expired', 'Failed checks include validity period'],
+    ['mismatched', 'Failed checks include hostname'], ['untrusted', 'Failed checks include trust anchor'],
+    ['revoked', 'Failed checks include revocation status'],
+  ]) {
+    await page.getByLabel('Scenario').selectOption(scenario);
+    await player.getByRole('button', { name: 'Evaluate certificate path' }).click();
+    await expect(player.getByText(result, { exact: scenario === 'trusted' })).toBeVisible();
+  }
+});
+
+test('Kerberos separates access policy and TLS stops the handshake on untrusted certificates', async ({ page }) => {
+  await page.goto(`${url}#/kerberos`);
+  const player = page.getByRole('region', { name: 'Message sequence' });
+  await player.getByRole('button', { name: 'TGS-REP', exact: true }).click();
+  await expect(player.getByText(/session key protected with the application server/)).toBeVisible();
+  await page.getByLabel('Scenario').selectOption('denied');
+  await player.getByRole('button', { name: 'Apply access policy' }).click();
+  await expect(player.getByText('Principal verified')).toBeVisible();
+  await expect(player.getByText('Deny reading-room access')).toBeVisible();
+  await page.getByLabel('Scenario').selectOption('repeated');
+  await player.getByRole('button', { name: 'Reject authentication' }).click();
+  await expect(player.getByText(/replay cache has already seen/)).toBeVisible();
+
+  await page.goto(`${url}#/tls`);
+  await player.getByRole('button', { name: 'CertificateVerify' }).click();
+  await expect(player.getByText('ECDSA with the server’s certified signing key')).toBeVisible();
+  const arrow = player.locator('.sequence-row[aria-current] .sequence-signal line');
+  await expect(arrow).toHaveCSS('animation-name', 'sequence-transmit');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(arrow).toHaveCSS('animation-name', 'none');
+  await player.getByRole('button', { name: 'Derive application keys' }).click();
+  await expect(player.getByText('SHA-256 transcript through Server Finished')).toBeVisible();
+  await player.getByRole('button', { name: 'Application data' }).click();
+  await expect(player.getByText('AES-128-GCM authenticated encryption')).toBeVisible();
+  await page.getByLabel('Scenario').selectOption('untrusted');
+  await expect(player.getByRole('button', { name: 'Application data' })).toHaveCount(0);
+  await player.getByRole('button', { name: 'Abort handshake' }).click();
+  await expect(player.getByText('unknown_ca')).toBeVisible();
+});
+
 test('foundations traces all nine exercises and updates diagrams from input', async ({ page }) => {
   await page.goto(`${url}#/prime-numbers`);
   const exercise = page.getByLabel('Exercise', { exact: true });
