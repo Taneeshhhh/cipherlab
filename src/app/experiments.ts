@@ -64,10 +64,10 @@ const definitions: readonly ExperimentDefinition[] = [
   },
   {
     id: 'aes', title: 'AES', category: 'symmetric', release: 1, difficulty: 'Intermediate',
-    status: 'planned', mode: 'computation',
-    summary: 'Follow the round transformations through the AES state matrix.',
+    status: 'available', load: () => import('../features/symmetric/AesLab'), mode: 'computation',
+    summary: 'Trace AES-128 round transformations, individual state bytes, and key expansion.',
     limitations: 'Round traces are educational. Production-style encryption belongs in an established API with an appropriate mode.',
-    prerequisites: ['Bytes and binary', 'Finite fields'], related: ['block-modes'],
+    prerequisites: ['Bytes and binary', 'Finite fields'], related: ['prime-numbers', 'block-modes'],
   },
   {
     id: 'ecc', title: 'Elliptic curve cryptography', category: 'asymmetric', release: 1, difficulty: 'Advanced',
@@ -92,9 +92,9 @@ const definitions: readonly ExperimentDefinition[] = [
   },
   {
     id: 'block-modes', title: 'Block cipher modes', category: 'symmetric', release: 2, difficulty: 'Intermediate',
-    status: 'planned', mode: 'mixed',
-    summary: 'Compare block independence, chaining, counters, and authentication.',
-    limitations: 'ECB is a historical comparison. The lab must identify each mode’s nonce, IV, and integrity requirements.',
+    status: 'available', load: () => import('../features/symmetric/ModeLab'), mode: 'computation',
+    summary: 'Compare ECB, CBC, CTR, and GCM using block dependencies, tag verification, and a pixel-pattern exhibit.',
+    limitations: 'ECB and fixed presets are for teaching. Real operations require mode-appropriate IVs or nonces and an authentication policy.',
     prerequisites: ['AES blocks', 'Exclusive OR'], related: ['aes', 'image-encryption'],
   },
   {

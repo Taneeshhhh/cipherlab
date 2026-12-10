@@ -99,7 +99,7 @@ test('reflows at desktop, tablet, and mobile widths with reduced motion', async 
   }
 });
 
-test('browses the categorized index and uses planned previews and related links', async ({ page }) => {
+test('browses the categorized index, functional labs, and planned previews', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(url);
   await page.getByRole('link', { name: 'Index', exact: true }).click();
@@ -111,21 +111,21 @@ test('browses the categorized index and uses planned previews and related links'
   await expect(page).toHaveURL(/#\/experiments\/symmetric$/);
   await expect(page.getByRole('main')).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Mathematical foundations' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'AES', exact: true })).toHaveAccessibleDescription('Planned');
+  await expect(page.getByRole('link', { name: 'AES', exact: true })).toHaveAccessibleDescription('Available');
   await page.getByRole('link', { name: 'AES', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'AES', exact: true })).toBeVisible();
-  await expect(page.getByText('Planned experiment.')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Study notes' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'AES-128', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Block cipher modes' }).click();
-  await expect(page.getByRole('heading', { name: 'Block cipher modes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Block cipher modes', exact: true })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'AES', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'AES-128', exact: true })).toBeVisible();
   await page.goto(`${url}#/experiments/privacy`);
   await expect(page.getByRole('heading', { name: 'Privacy-preserving computing' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.goto(`${url}#/experiments/multimedia`);
   await expect(page.getByRole('heading', { name: 'Symmetric cryptography', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Image encryption comparisons' })).toHaveAccessibleDescription('Planned');
+  await page.getByRole('link', { name: 'Image encryption comparisons' }).click();
+  await expect(page.getByText('Planned experiment.')).toBeVisible();
 });
 
 test('opening animation leaves the dial live and pauses after scrolling offscreen', async ({ page }) => {
@@ -310,4 +310,56 @@ test('classical workbench runs all six examples in both directions and validates
   await page.getByLabel('Plaintext', { exact: true }).fill('A');
   await expect(page.getByLabel('Ciphertext result', { exact: true })).toHaveText('I');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('AES round inspector exposes FIPS states, final-round omission, and expanded keys', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}#/aes`);
+  const output = page.getByLabel('AES-128 ciphertext', { exact: true });
+  await expect(output).toHaveText('69c4e0d86a7b0430d8cdb78070b4c55a');
+  await page.getByLabel('Round', { exact: true }).selectOption('1');
+  await expect(page.getByRole('button', { name: 'State row 1, column 1, 63', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'ShiftRows', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'State row 2, column 1, 53', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'MixColumns', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'State row 1, column 1, 5f', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Expanded round key bytes', { exact: true })).toHaveText('d6aa74fdd2af72fadaa678f1d6ab76fe');
+  await page.getByLabel('Round', { exact: true }).selectOption('10');
+  await expect(page.getByRole('button', { name: 'MixColumns', exact: true })).toHaveCount(0);
+  await page.getByLabel('Input block (hex)', { exact: true }).fill('0');
+  await expect(page.getByRole('alert')).toContainText('complete hexadecimal bytes');
+  await page.getByRole('button', { name: 'Load NIST example' }).click();
+  await expect(output).toHaveText('69c4e0d86a7b0430d8cdb78070b4c55a');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('mode inspector shows ECB equality, CBC chaining, counters, and GCM tag verification', async ({ page }) => {
+  await page.goto(`${url}#/block-modes`);
+  const mode = page.getByLabel('Mode', { exact: true });
+  const encrypt = page.getByRole('button', { name: 'Encrypt blocks', exact: true });
+  const ciphertext = page.getByLabel('Mode ciphertext', { exact: true });
+  await encrypt.click();
+  await expect(ciphertext).toHaveText('3ad77bb40d7a3660a89ecaf32466ef97'.repeat(2));
+  await mode.selectOption('CBC');
+  await encrypt.click();
+  await expect(ciphertext).toContainText('7649abac8119b246cee98e9b12e9197d');
+  await page.getByLabel('Inspect block', { exact: true }).selectOption('1');
+  await expect(page.getByText('Previous ciphertext, block 1', { exact: true })).toBeVisible();
+  await mode.selectOption('CTR');
+  await encrypt.click();
+  await page.getByLabel('Inspect block', { exact: true }).selectOption('1');
+  await expect(page.getByText('fcfdff00', { exact: true })).toBeVisible();
+  await mode.selectOption('GCM');
+  await page.getByLabel('Plaintext (hex)', { exact: true }).fill('00'.repeat(16));
+  await page.getByLabel('AES-128 key (hex)', { exact: true }).fill('00'.repeat(16));
+  await page.getByLabel('Nonce (hex)', { exact: true }).fill('00'.repeat(12));
+  await encrypt.click();
+  await expect(page.getByLabel('GCM authentication tag', { exact: true })).toHaveText('ab6e47d42cec13bdf53a67b21257bddf');
+  await page.getByRole('button', { name: 'Verify original tag' }).click();
+  await expect(page.getByText('Original tag accepted by Web Crypto.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Verify modified tag' }).click();
+  await expect(page.getByText('Modified tag rejected by Web Crypto.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Compare image encryption' }).click();
+  await expect(page.getByRole('img', { name: /ECB ciphertext pixels/ })).toHaveAttribute('src', /^data:image\/png/);
+  await expect(page.getByRole('img', { name: /CBC ciphertext pixels/ })).toHaveAttribute('src', /^data:image\/png/);
 });

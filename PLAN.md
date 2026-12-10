@@ -1,6 +1,6 @@
 # CipherLab implementation plan
 
-**Status:** Phase 4B is complete on 10 December 2026. Mathematical foundations and Classical cryptography join the three core labs.
+**Status:** Phases 4B and 4C are complete on 10 December 2026. The foundations, classical, AES-128, and block-mode workbenches are available. ECC remains planned.
 
 ## Repository and environment
 
@@ -72,6 +72,13 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 - The workbenches share the step controls and editor layout while keeping algorithm calculations under `src/crypto/`. The registry preserves both existing fragment URLs and marks the workbenches available. Foundational prerequisites link to RSA, Diffie–Hellman, and the planned ECC lab.
 - Verified the production build, TypeScript, 61 Vitest tests, and 10 Edge Playwright tests. Inspected both workbenches on desktop and mobile production captures.
 
+### Phase 4C symmetric cryptography
+
+- The AES-128 lab at `#/aes` uses an educational one-block implementation verified against FIPS 197 Appendix C.1. The explorer displays input bytes, column-major state matrices, initial key addition, every round operation, and eleven round keys with the key schedule steps. The last round skips MixColumns. The teaching implementation exposes intermediate values and key material.
+- Block cipher modes at `#/block-modes` uses the educational engine for raw ECB and Web Crypto for CBC, CTR, GCM, and tag verification. The inspector shows actual block inputs and outputs, CBC chaining and PKCS#7 padding, CTR increments over the rightmost 32 bits, and GCM's initial counter and authentication tag. The tag check verifies the original and a one-bit-modified tag. Presets use public example inputs. Fresh IV or nonce generation is available for exploration.
+- The bundled grayscale padlock illustrates ECB's repeated-block leakage by rendering actual ciphertext bytes as pixels. CBC's image contains only the ciphertext bytes that fit, so the extra padding block is outside the picture. DES and Triple DES appear as historical notes. [FIPS 197](https://csrc.nist.gov/pubs/fips/197/final), [SP 800-38A](https://csrc.nist.gov/pubs/sp/800/38/a/final), and [SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final)
+- Verified the production build, TypeScript, 67 Vitest tests, and 12 Edge Playwright tests. Coverage includes published intermediate states and mode vectors, tag verification and rejection, and the image exhibit. Inspected desktop and mobile production captures. Both routes fit the checked viewports and stayed same-origin during the preview interactions.
+
 ### Reuse patterns and extraction points
 
 | Pattern | Start with | Reuse when justified |
@@ -87,8 +94,8 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 
 | Release | Scope and recommended order | Complexity |
 | --- | --- | --- |
-| 1 | RSA, Diffie–Hellman, and SHA-256 are available. Next add AES round visualisation, then ECC point addition, scalar multiplication, and finite-field examples. | High for the remaining AES and ECC labs because both add engines and new visual representations. |
-| 2 | The foundations and classical workbenches are available. Add the standalone Euler and Fermat theorem lessons, block modes (ECB, CBC, CTR, and GCM), HMAC, and digital signatures including RSA signatures and ECDSA. | Medium to high for mode correctness, APIs, and signature explanation. |
+| 1 | RSA, Diffie–Hellman, SHA-256, and AES-128 are available. Next add ECC point addition, scalar multiplication, and finite-field examples. | High for ECC because it adds point arithmetic and a new visual representation. |
+| 2 | The foundations, classical, and block-mode workbenches are available. Add standalone Euler and Fermat theorem lessons, HMAC, and digital signatures including RSA signatures and ECDSA. | Medium to high for API use and signature explanation. |
 | 3 | Start with PKI, X.509 certificates, and trust chains. Add challenge-response and Kerberos as isolated models. Finish with the TLS 1.3 handshake after certificate and key-exchange concepts are covered. | High. Each protocol needs a verified event model, synthetic fixtures, and a clear separation of trust decisions and presentation. |
 | 4 | Start with conceptual homomorphic computation and Shamir's secret sharing. Add introductory post-quantum cryptography and zero-knowledge proofs. Introduce real partial homomorphism before attempting a browser FHE demo. | High for teaching concepts and examples. Very high for real browser FHE, with feasibility and validation deciding scope. |
 
@@ -100,7 +107,7 @@ Deliver one usable lab at a time. Qualify historical or deliberately insecure mo
 | --- | --- | --- |
 | Mathematical foundations | Release 2 workbench covers primes and primality, GCD and extended Euclid, modular arithmetic and inverses, modular exponentiation, modular multiplication circles, Euler’s totient, CRT, and prime fields. Standalone Euler and Fermat theorem lessons are planned. | |
 | Classical cryptography | Release 2 workbench covers Caesar, Affine, Vigenère, Playfair, Hill, and rail-fence transposition. | |
-| Symmetric cryptography | AES in Release 1. ECB, CBC, CTR, and GCM in Release 2. | DES and Triple DES as historical studies, and visual image encryption comparisons. |
+| Symmetric cryptography | AES in Release 1. ECB, CBC, CTR, and GCM in the implemented Release 2 mode lab, including an ECB image exhibit and DES and Triple DES historical notes. | A dedicated multimedia encryption lab. |
 | Asymmetric cryptography | RSA and ECC in Release 1, including point addition and scalar multiplication over finite fields. | ElGamal and Rabin. |
 | Key exchange | Diffie–Hellman in Release 1. | ECDH after ECC. |
 | Integrity and authenticity | SHA-256 and avalanche in Release 1. HMAC, digital signatures, RSA signatures, and ECDSA in Release 2. | SHA-3 and historical MD5 and SHA-1. |
@@ -177,6 +184,7 @@ The design and cryptography roles can work in parallel on a small agreed modular
 | 3.5.2 · Learning architecture | Complete. Added the reusable learning contract and RSA pilot notes, aligned the catalog with the ten-category scope, and verified the existing lab routes and previews. |
 | 4A · Core interactive laboratories | Complete. Shipped and verified RSA, Diffie–Hellman, and SHA-256 using the existing engines and editorial design. |
 | 4B · Mathematical foundations and classical cryptography | Two interactive workbenches using shared controls and verified calculation traces. |
+| 4C · Symmetric cryptography | AES-128 rounds and key expansion, ECB/CBC/CTR/GCM mode flows, and an actual ECB image comparison. |
 | Independent review | Review the interactive labs across browser engines and with assistive technology. Include input validation, keyboard focus, reduced motion, reflow, and request patterns. [Playwright configuration](https://playwright.dev/docs/test-configuration) |
 | 5 · Refinement and regression | Use the first visual pass to correct layout, typography, and contrast. Use the second for interaction clarity, wrapping, focus, and motion. Recapture and inspect affected views. Rerun production build, TypeScript checks, Vitest, and Playwright against the integrated app. |
 | 6 · Documentation and deployment | Write `README.md` with setup, scripts, architecture, mathematical choices, teaching limitations, privacy behavior, and static HTTPS deployment and local preview instructions. Verify the production bundle through normal entry points and record build, type-check, test, console, and screenshot results. |
