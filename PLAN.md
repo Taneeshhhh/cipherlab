@@ -1,6 +1,6 @@
 # CipherLab implementation plan
 
-**Status:** Phase 9 production verification is complete. The release candidate contains 23 published laboratories and is ready for static HTTPS deployment.
+**Status:** Production verification and publication documentation are complete. The local release contains 23 published laboratories. GitHub publication and static HTTPS deployment await owner approval.
 
 ## Repository and environment
 
@@ -151,6 +151,12 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 - All 23 published labs opened on direct routes, survived refresh, and exposed the three study levels and registered related links. The browser suite exercised published lab interactions, invalid input and reset examples, keyboard navigation, both themes, reduced motion, and image selection. Roadmap-only topics have no functional route. The FHE lesson evaluates a plaintext reference and discloses the simulation. Protocol scenarios use synthetic identities and credentials.
 - Separate host calculations reproduced worked examples for RSA, Diffie–Hellman, ElGamal, Rabin, Paillier, Shamir, AES-128, and SHA-256. Production tests reported no page errors, console errors, failed HTTP responses, or external requests. A synthetic hash input remained out of the URL, requests, and persistent browser storage, and a credential-pattern scan found no matches in the inspected tracked text and built files. The production network trace showed that the AES chunk loads on demand while unrelated lab chunks stay unloaded.
 - Inspected nine production screenshots at desktop, tablet, and mobile widths. Axe-core reported zero automated violations across 34 initial page-and-theme checks. Verification used headless Edge and local preview. Other engines, physical devices, assistive-technology behavior, and the final deployment environment remain outside this verification.
+
+### Phase 10 publication preparation
+
+- The README documents all 23 labs, the educational levels, architecture, setup, testing, deployment, and FHE research status. It includes four inspected production screenshots and links to primary technical references.
+- The project licence follows the ISC designation in the package manifest and uses collective contributor attribution. The static build includes the bundled JS, CSS, and font licence notices. Review the attribution before publishing.
+- Checked README local links and screenshot files, reran the build, TypeScript, and 107 unit tests, and verified the deployed-form licence and notice files locally. Phase 9 remains the record for full browser and automated accessibility coverage.
 
 ### Reuse patterns and extraction points
 
