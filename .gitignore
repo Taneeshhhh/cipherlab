@@ -5,6 +5,7 @@ coverage/
 playwright-report/
 test-results/
 /screenshots/
+/.vercel/
 .env
 .env.*
 !.env.example

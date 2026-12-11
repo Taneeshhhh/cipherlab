@@ -1,6 +1,6 @@
 # CipherLab implementation plan
 
-**Status:** Production verification and publication documentation are complete. The local release contains 23 published laboratories. GitHub publication and static HTTPS deployment await owner approval.
+**Status:** The 23-lab release has passed local Vercel deployment preflight. GitHub publication, account linking, and live HTTPS verification await owner approval or a deployment URL.
 
 ## Repository and environment
 
@@ -157,6 +157,12 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 - The README documents all 23 labs, the educational levels, architecture, setup, testing, deployment, and FHE research status. It includes four inspected production screenshots and links to primary technical references.
 - The project licence follows the ISC designation in the package manifest and uses collective contributor attribution. The static build includes the bundled JS, CSS, and font licence notices. Review the attribution before publishing.
 - Checked README local links and screenshot files, reran the build, TypeScript, and 107 unit tests, and verified the deployed-form licence and notice files locally. Phase 9 remains the record for full browser and automated accessibility coverage.
+
+### Phase 11 Vercel deployment preflight
+
+- The [deployment guide](DEPLOYMENT.md) documents GitHub import and Vercel setup. The checked-in Vite preset uses `npm ci`, `npm run build:deploy`, `dist/`, and Node.js 24.x with no environment variables or backend. The build includes the ISC licence and third-party notices.
+- Locally passed npm’s offline install dry run, the deployment build, TypeScript, 107 Vitest tests, and all 40 Edge Playwright tests against the production build. A separate static server with no URL fallback served the built files to Edge at 1440 × 900, Chrome at 390 × 844, Firefox at 768 × 1024, and mobile-emulated WebKit at 390 × 844.
+- The static-host checks verified fragment deep links and refresh, lab chunks loaded on demand, CSS, fonts, and bundled images, both licence files, browser SHA-256 and P-256 ECDH, example RSA and AES outputs, and viewport reflow. Inspected Chrome and WebKit mobile screenshots and a Firefox tablet screenshot. The build contained no Wasm assets. Actual Vercel build output, HTTPS, and deployed asset handling remain to be checked on the production URL.
 
 ### Reuse patterns and extraction points
 

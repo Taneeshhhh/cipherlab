@@ -88,7 +88,7 @@ The **FHE** workbench is a conceptual rehearsal. It models addition and multipli
 
 ## Local setup
 
-The release was verified with Node.js 24.19 and npm 11.17. Use Microsoft Edge for the existing Playwright configuration.
+Use Node.js 24.x. The release was verified with Node.js 24.19 and npm 11.17. Use Microsoft Edge for the existing Playwright configuration.
 
 ```sh
 npm ci
@@ -118,10 +118,11 @@ In a POSIX shell, use `CIPHERLAB_TEST_PRODUCTION=1 npm run test:e2e` after build
 
 ## Deployment
 
-1. Run `npm ci` and `npm run build`.
-2. Copy [LICENSE](LICENSE) into `dist/LICENSE`. In PowerShell, run `Copy-Item LICENSE dist/LICENSE`. In a POSIX shell, run `cp LICENSE dist/LICENSE`. Vite copies the [third-party notices](public/third-party-notices.txt) into the build.
-3. Publish the contents of `dist/` to a static HTTPS host. Serve assets, fonts, and notices alongside `index.html`. Route identifiers use fragments, so the host can serve the same page for every experiment link.
-4. On the deployed host, open and refresh `#/rsa`, run a SHA-256 example to confirm Web Crypto is available, and open `third-party-notices.txt`. [Vite static deployment guide](https://vite.dev/guide/static-deploy.html)
+1. Run `npm ci` and `npm run build:deploy`. The deployment build includes the [project licence](LICENSE) and the [third-party notices](public/third-party-notices.txt).
+2. Publish the contents of `dist/` to a static HTTPS host. Serve assets, fonts, and notices alongside `index.html`. Route identifiers use fragments, so the host serves the same page for every experiment link.
+3. On the deployed host, open and refresh `/#/rsa`, run a SHA-256 example to confirm Web Crypto is available, and open `/third-party-notices.txt`. [Vite static deployment guide](https://vite.dev/guide/static-deploy.html)
+
+For the GitHub import and Vercel settings, see the [Vercel deployment guide](DEPLOYMENT.md).
 
 To preview the build locally, run `npm run preview -- --host 127.0.0.1 --port 4173` and open [http://127.0.0.1:4173](http://127.0.0.1:4173).
 
