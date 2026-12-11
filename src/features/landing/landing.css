@@ -216,12 +216,13 @@
   font: 400 0.6875rem / 1.4 var(--font-mono);
 }
 
-.landing-scene-note button {
+.landing-motion-toggle {
   display: grid;
   min-height: 44px;
   place-items: center;
   padding-inline: 0.25rem;
   color: var(--color-accent);
+  font: 400 0.75rem / 1.4 var(--font-mono);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -433,7 +434,7 @@
 }
 
 .residue-context a,
-.landing-scene-note button:hover {
+.landing-motion-toggle:hover {
   color: var(--color-paper);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -627,7 +628,7 @@
   .orbit-seal-lettering,
   .marquee-track { animation: none; }
 
-  .landing-scene-note button { display: none; }
+  .landing-motion-toggle { display: none; }
 
   .orbit-seal-arrow,
   .landing-index a,

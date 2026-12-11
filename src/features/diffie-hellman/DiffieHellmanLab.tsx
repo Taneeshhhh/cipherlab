@@ -47,7 +47,7 @@ const learning = {
     ],
     references: [
       { title: 'RFC 7919 · Standard finite-field groups for TLS', href: 'https://www.rfc-editor.org/rfc/rfc7919.html' },
-      { title: 'RFC 8446 · Limits of unauthenticated operation', href: 'https://www.rfc-editor.org/rfc/rfc8446.html#appendix-C.5' },
+      { title: 'RFC 9846 · Limits of unauthenticated operation', href: 'https://www.rfc-editor.org/rfc/rfc9846.html#appendix-C.5' },
     ],
   },
 } satisfies LearningContent;

@@ -36,6 +36,16 @@ describe('AES block modes', () => {
   const plaintext = hex('6bc1bee22e409f96e93d7e117393172a ae2d8a571e03ac9c9eb76fac45af8e51');
   const aad = hex('');
 
+  it('rejects malformed detached GCM inputs before verification', async () => {
+    const nonce = new Uint8Array(12);
+    const ciphertext = new Uint8Array(16);
+    const tag = new Uint8Array(16);
+    await expect(verifyGcmTag(new Uint8Array(32), nonce, aad, ciphertext, tag)).rejects.toThrow(/16-byte key/);
+    await expect(verifyGcmTag(key, new Uint8Array(16), aad, ciphertext, tag)).rejects.toThrow(/12-byte nonce/);
+    await expect(verifyGcmTag(key, nonce, aad, ciphertext, new Uint8Array(15))).rejects.toThrow(/16-byte tag/);
+    await expect(verifyGcmTag(key, nonce, aad, ciphertext, new Uint8Array(17))).rejects.toThrow(/16-byte tag/);
+  });
+
   it('matches the SP 800-38A ECB vector and preserves repeated block equality', () => {
     expect(bytesToHex(encryptEducationalEcb(plaintext, key))).toBe('3ad77bb40d7a3660a89ecaf32466ef97f5d3d58503b9699de785895a96fdbaaf');
     const repeated = encryptEducationalEcb(new Uint8Array(32).fill(5), key);

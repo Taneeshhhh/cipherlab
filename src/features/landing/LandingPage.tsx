@@ -57,6 +57,9 @@ export function LandingPage() {
                 <OrbitSeal /><span>Explore experiments</span>
               </button>
               <a className="text-link landing-learn" href="#/learn">Start learning</a>
+              <button className="landing-motion-toggle" type="button" onClick={() => setMotionPaused((paused) => !paused)}>
+                {motionPaused ? 'Resume motion' : 'Pause motion'}
+              </button>
             </div>
           </div>
 
@@ -64,12 +67,7 @@ export function LandingPage() {
             <ResidueDial autoplay={heroVisible && !motionPaused} paused={motionPaused} />
           </div>
 
-          <div className="landing-scene-note">
-            <span>Ambient illustration</span>
-            <button type="button" onClick={() => setMotionPaused((paused) => !paused)}>
-              {motionPaused ? 'Resume motion' : 'Pause motion'}
-            </button>
-          </div>
+          <p className="landing-scene-note">Ambient illustration</p>
         </div>
       </section>
 

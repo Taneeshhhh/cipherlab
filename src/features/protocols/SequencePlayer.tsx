@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useSceneVisibility } from '../../components/ui/useSceneVisibility';
 import type { Actor, SequenceStep } from '../../protocols/sequence';
 
 function MessageLane({ step, count, active }: { step: SequenceStep; count: number; active: boolean }) {
@@ -27,16 +28,18 @@ export function SequencePlayer({ actors, steps }: { actors: readonly Actor[]; st
   const current = steps[position];
   const titleId = useId();
   const pickerId = useId();
+  const player = useRef<HTMLElement>(null);
+  const visible = useSceneVisibility(player);
 
   useEffect(() => {
-    if (!playing || position >= last) return;
+    if (!playing || !visible || position >= last) return;
     const timer = window.setTimeout(() => {
       const next = position + 1;
       setPosition(next);
       if (next === last) setPlaying(false);
     }, 2450 / speed);
     return () => window.clearTimeout(timer);
-  }, [last, playing, position, speed]);
+  }, [last, playing, position, speed, visible]);
 
   function go(next: number) {
     setPlaying(false);
@@ -44,7 +47,7 @@ export function SequencePlayer({ actors, steps }: { actors: readonly Actor[]; st
   }
 
   return (
-    <section className="sequence-player" aria-labelledby={titleId}>
+    <section ref={player} className="sequence-player" aria-labelledby={titleId}>
       <div className="sequence-toolbar">
         <h2 className="lab-section-title" id={titleId}>Message sequence</h2>
         <div className="lab-actions" aria-label="Sequence playback" role="group">

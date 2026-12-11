@@ -26,7 +26,9 @@
   align-items: end;
 }
 
-.catalog-heading .catalog-result-count { min-height: 1.5em; margin-top: 0.65rem; font-size: 1rem; }
+.catalog-search-feedback { min-height: 1.5rem; margin-top: 0.65rem; }
+.catalog-heading .catalog-result-count { margin: 0; font-size: 1rem; }
+.catalog-jump { display: none; }
 
 .catalog-layout {
   display: grid;
@@ -135,6 +137,8 @@
 
 @media (max-width: 700px) {
   .catalog-deck { grid-template-columns: minmax(0, 1fr); }
+  .catalog-search-feedback { display: flex; min-height: 2.75rem; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+  .catalog-jump { display: inline-flex; min-height: 2.75rem; align-items: center; cursor: pointer; }
   .catalog-layout {
     grid-template-columns: minmax(0, 1fr);
   }

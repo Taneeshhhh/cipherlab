@@ -4,6 +4,7 @@ export type AesMode = 'ECB' | 'CBC' | 'CTR' | 'GCM';
 type ModeInput = { key: Uint8Array; plaintext: Uint8Array; parameter: Uint8Array; aad: Uint8Array };
 
 const tagBytes = 16;
+const gcmNonceBytes = 12;
 
 function getSubtle() {
   const subtle = globalThis.crypto?.subtle;
@@ -18,7 +19,7 @@ function gcmParameters(nonce: Uint8Array, aad: Uint8Array): AesGcmParams {
 export async function encryptAesMode(mode: AesMode, { key, plaintext, parameter, aad }: ModeInput) {
   if (key.length !== AES_BLOCK_BYTES) throw new RangeError('AES-128 requires a 16-byte key.');
   if (mode === 'ECB') return { ciphertext: encryptEducationalEcb(plaintext, key), tag: null };
-  const size = mode === 'GCM' ? 12 : AES_BLOCK_BYTES;
+  const size = mode === 'GCM' ? gcmNonceBytes : AES_BLOCK_BYTES;
   if (parameter.length !== size) throw new RangeError(`This ${mode} exercise expects a ${size}-byte parameter.`);
 
   const subtle = getSubtle();
@@ -32,6 +33,9 @@ export async function encryptAesMode(mode: AesMode, { key, plaintext, parameter,
 }
 
 export async function verifyGcmTag(key: Uint8Array, nonce: Uint8Array, aad: Uint8Array, ciphertext: Uint8Array, tag: Uint8Array) {
+  if (key.length !== AES_BLOCK_BYTES) throw new RangeError('AES-128 requires a 16-byte key.');
+  if (nonce.length !== gcmNonceBytes) throw new RangeError('This GCM exercise uses a 12-byte nonce.');
+  if (tag.length !== tagBytes) throw new RangeError('This GCM exercise uses a 16-byte tag.');
   const subtle = getSubtle();
   const keyHandle = await subtle.importKey('raw', new Uint8Array(key), 'AES-GCM', false, ['decrypt']);
   const combined = new Uint8Array(ciphertext.length + tag.length);
@@ -55,7 +59,7 @@ function incrementCounter(block: Uint8Array, index: number) {
 }
 
 export function gcmInitialCounter(nonce: Uint8Array) {
-  if (nonce.length !== 12) throw new RangeError('This GCM exercise uses a 12-byte nonce.');
+  if (nonce.length !== gcmNonceBytes) throw new RangeError('This GCM exercise uses a 12-byte nonce.');
   const block = new Uint8Array(16);
   block.set(nonce);
   block[15] = 1;

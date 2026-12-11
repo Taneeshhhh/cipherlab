@@ -61,7 +61,10 @@ export default function FheLab() {
         Intuition: { paragraphs: ['A circuit is a recipe of additions and multiplications. A homomorphic scheme lets an evaluator apply the recipe to encrypted inputs without receiving the owner’s decryption key.'] },
         Mathematics: { paragraphs: ['Multiplicative depth counts the most multiplication gates on any input-to-output path. In common lattice-based schemes operations grow noise, with multiplications typically costing more than additions. The model counts depth and leaves numerical noise to a real backend.'] },
         Research: {
-          paragraphs: ['Partially homomorphic schemes support a restricted family of operations. Somewhat and leveled schemes support both operations within depth limits. Bootstrapping refreshes ciphertext in fully homomorphic schemes so evaluation can continue. This model executes neither encryption nor ciphertext operations.'],
+          paragraphs: [
+            'Partially homomorphic schemes support a restricted family of operations. Somewhat homomorphic schemes can add and multiply within a limited depth. Leveled schemes let you choose parameters for the depth your circuit requires.',
+            'Fully homomorphic schemes support circuits of arbitrary depth. Bootstrapping is a common way to refresh a ciphertext so another stage of computation can proceed. This model shows symbolic gates and computes the reference in plaintext.',
+          ],
           references: [{ title: 'Microsoft SEAL · Schemes and homomorphic operations', href: 'https://github.com/microsoft/SEAL' }],
         },
       }} />

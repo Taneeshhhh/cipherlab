@@ -17,8 +17,8 @@ const lesson: ProtocolLesson<TlsScenario> = {
     Research: {
       paragraphs: ['The model follows a full server-authenticated TLS 1.3 handshake with fresh P-256 ECDHE, no PSK or 0-RTT, and no client certificate. It shows conceptual messages, key dependencies and one certificate rejection. It generates no TLS packets, traffic keys, or ciphertext.'],
       references: [
-        { title: 'RFC 8446 · Protocol overview and handshake messages', href: 'https://www.rfc-editor.org/rfc/rfc8446.html#section-2' },
-        { title: 'RFC 8446 · Key schedule', href: 'https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1' },
+        { title: 'RFC 9846 · Protocol overview and handshake messages', href: 'https://www.rfc-editor.org/rfc/rfc9846.html#section-2' },
+        { title: 'RFC 9846 · Key schedule', href: 'https://www.rfc-editor.org/rfc/rfc9846.html#section-7.1' },
         { title: 'RFC 5869 · HKDF', href: 'https://www.rfc-editor.org/rfc/rfc5869.html' },
       ],
     },

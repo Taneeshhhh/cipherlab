@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { EDUCATIONAL_PRIME_MAX, type ModularPowerTrace } from '../../crypto/numberTheory';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { EDUCATIONAL_PRIME_MAX, isPrime, type ModularPowerTrace } from '../../crypto/numberTheory';
 import { decryptRsa, encryptRsa, generateRsaKeys, type RsaKeyGeneration } from '../../crypto/rsa';
 import { LearningNotes } from '../learning/LearningNotes';
 import { rsaNotes } from '../learning/rsaNotes';
@@ -18,6 +18,7 @@ const keyFields = [
 ] as const;
 
 type KeyField = (typeof keyFields)[number]['name'];
+type KeyError = { message: string; fields: readonly KeyField[] };
 
 const maxInputDigits = (EDUCATIONAL_PRIME_MAX ** 2n - 1n).toString().length;
 
@@ -39,6 +40,23 @@ function deriveKey(inputs: (typeof examples)[number]['inputs']) {
     parseWholeNumber(inputs.q, 'Prime q'),
     parseWholeNumber(inputs.e, 'Public exponent e'),
   );
+}
+
+function invalidKeyFields(inputs: (typeof examples)[number]['inputs']): readonly KeyField[] {
+  const numbers = {} as Record<KeyField, bigint>;
+  for (const { name, label } of keyFields) {
+    try {
+      numbers[name] = parseWholeNumber(inputs[name], label);
+    } catch {
+      return [name];
+    }
+  }
+  const badPrimes = (['p', 'q'] as const).filter((name) => {
+    const value = numbers[name];
+    return value < 3n || value > EDUCATIONAL_PRIME_MAX || !isPrime(value);
+  });
+  if (badPrimes.length) return badPrimes;
+  return numbers.p === numbers.q ? ['p', 'q'] : ['e'];
 }
 
 function KeyDerivation({ keys }: { keys: RsaKeyGeneration }) {
@@ -100,8 +118,17 @@ export default function RsaLab() {
   const [decryption, setDecryption] = useState<ModularPowerTrace>();
   const [operation, setOperation] = useState<Operation>();
   const [operationId, setOperationId] = useState(0);
-  const [keyError, setKeyError] = useState('');
+  const [keyError, setKeyError] = useState<KeyError>();
   const [messageError, setMessageError] = useState('');
+  const keyForm = useRef<HTMLFormElement>(null);
+  const keyErrorId = useId();
+
+  useEffect(() => {
+    const firstInvalid = keyError?.fields[0];
+    if (!firstInvalid) return;
+    const field = keyForm.current?.elements.namedItem(firstInvalid);
+    if (field instanceof HTMLInputElement) field.focus();
+  }, [keyError]);
 
   function clearMessageResults() {
     setEncryption(undefined);
@@ -112,7 +139,7 @@ export default function RsaLab() {
 
   function clearKeys() {
     setKeys(undefined);
-    setKeyError('');
+    setKeyError(undefined);
     clearMessageResults();
   }
 
@@ -139,7 +166,7 @@ export default function RsaLab() {
       setDecryption(decryptRsa(encrypted.result, pair.privateKey));
       selectOperation('Encryption', encrypted);
     } catch (error) {
-      setKeyError(errorMessage(error));
+      setKeyError({ message: errorMessage(error), fields: [] });
     }
   }
 
@@ -149,7 +176,7 @@ export default function RsaLab() {
     try {
       setKeys(deriveKey(inputs));
     } catch (error) {
-      setKeyError(errorMessage(error));
+      setKeyError({ message: errorMessage(error), fields: invalidKeyFields(inputs) });
     }
   }
 
@@ -195,17 +222,22 @@ export default function RsaLab() {
       <section className="rsa-station" aria-labelledby="rsa-key-title">
         <div>
           <h2 id="rsa-key-title" className="lab-section-title">1. Generate the keys</h2>
-          <form onSubmit={generate} autoComplete="off" noValidate>
+          <form ref={keyForm} onSubmit={generate} autoComplete="off" noValidate>
             <div className="rsa-fields">
-              {keyFields.map(({ name, label }) => (
-                <label className="lab-field" key={name}>
-                  <span>{label}</span>
-                  <input inputMode="numeric" spellCheck={false} value={inputs[name]} onChange={(event) => changeKey(name, event.target.value)} />
-                </label>
-              ))}
+              {keyFields.map(({ name, label }) => {
+                const invalid = keyError?.fields.includes(name);
+                return (
+                  <label className="lab-field" key={name}>
+                    <span>{label}</span>
+                    <input name={name} inputMode="numeric" spellCheck={false} value={inputs[name]}
+                      aria-invalid={invalid || undefined} aria-describedby={invalid ? keyErrorId : undefined}
+                      onChange={(event) => changeKey(name, event.target.value)} />
+                  </label>
+                );
+              })}
             </div>
             <p className="rsa-hint">Choose distinct odd primes from 3 to {EDUCATIONAL_PRIME_MAX.toLocaleString('en-US')}. Choose e between 1 and φ(n), exclusive, with gcd(e, φ(n)) = 1.</p>
-            {keyError && <p className="lab-error" role="alert">{keyError}</p>}
+            {keyError && <p id={keyErrorId} className="lab-error" role="alert">{keyError.message}</p>}
             <div className="lab-actions">
               <button className="lab-button" type="submit">Generate keys</button>
               <button className="lab-button lab-button--quiet" type="button" onClick={() => resetToExample(0)}>Reset</button>

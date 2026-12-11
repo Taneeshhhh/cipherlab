@@ -24,6 +24,14 @@ test('explores real geometry and the prime-field group with keyboard controls', 
   await expect(result).toHaveText('Find k for R = (9, 16)');
   await page.getByRole('slider', { name: 'Calculation step' }).press('End');
   await expect(page.getByText('Try 5P = (9, 16). Matches the target.')).toBeVisible();
+  await page.getByLabel('Coefficient a').fill('0');
+  await page.getByLabel('Coefficient b').fill('1');
+  await page.getByLabel('Prime p').fill('5');
+  await page.getByLabel('Point P', { exact: true }).selectOption('(0, 1)');
+  await page.getByLabel('Target for the search').selectOption('(4, 0)');
+  await expect(result).toHaveText('No k reaches R = (4, 0)');
+  await page.getByRole('slider', { name: 'Calculation step' }).press('End');
+  await expect(page.getByText('3P returns to ∞. The cycle repeats without reaching (4, 0).')).toBeVisible();
   await page.getByLabel('Prime p').fill('15');
   await expect(page.getByRole('alert')).toContainText('prime p from 5 to 97');
   await expect(result).toHaveCount(0);
@@ -250,6 +258,40 @@ test('catalog search filters an experiment category without changing the route',
   await expect(page.getByRole('status')).toHaveText('0 experiments found.');
 });
 
+test('mobile search offers a keyboard jump to the matched experiment', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(`${url}#/experiments`);
+  const search = page.getByRole('searchbox', { name: 'Search experiments' });
+  await search.fill('Vigenere');
+  await expect(search).toBeFocused();
+  const jump = page.getByRole('button', { name: 'Jump to results' });
+  await expect(jump).toBeInViewport();
+  await search.press('Tab');
+  await expect(jump).toBeFocused();
+  await jump.press('Enter');
+  const result = page.getByRole('link', { name: 'Classical cryptography', exact: true }).last();
+  await expect(result).toBeFocused();
+  await expect(result).toBeInViewport();
+});
+
+test('unknown experiment links have a recovery page', async ({ page }) => {
+  await page.goto(`${url}#/missing-experiment`);
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  await expect(page).toHaveTitle('Page not found | CipherLab');
+  await page.getByRole('link', { name: 'Browse experiments' }).press('Enter');
+  await expect(page.getByRole('heading', { name: 'Experiment index' })).toBeVisible();
+});
+
+test('pause motion is visible on a small phone before scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(url);
+  const pause = page.getByRole('button', { name: 'Pause motion' });
+  await expect(pause).toBeInViewport({ ratio: 1 });
+  await pause.press('Enter');
+  await expect(page.locator('.landing')).toHaveAttribute('data-paused', 'true');
+});
+
 test('reflows at desktop, tablet, and mobile widths with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [width, height] of [[1440, 900], [768, 1024], [390, 844], [320, 800]]) {
@@ -449,6 +491,13 @@ test('RSA generates a key, traces numeric encryption and decryption, and invalid
   await expect(page.getByTestId('rsa-recovered')).toHaveText('—');
   await generate.click();
   await expect(page.getByRole('alert')).toContainText('distinct prime');
+  const invalidPrime = page.getByRole('textbox', { name: 'Prime p' });
+  await expect(invalidPrime).toBeFocused();
+  await expect(invalidPrime).toHaveAttribute('aria-invalid', 'true');
+  await expect(invalidPrime).toHaveAccessibleDescription('p and q must be distinct prime numbers.');
+  await expect(page.getByRole('textbox', { name: 'Prime q' })).not.toHaveAttribute('aria-invalid', 'true');
+  await invalidPrime.fill('61');
+  await expect(invalidPrime).not.toHaveAttribute('aria-invalid');
   await page.getByLabel('Example preset').selectOption({ label: 'Smaller numbers' });
   await page.getByRole('button', { name: 'Load example' }).click();
   await expect(page.getByTestId('rsa-modulus')).toHaveText('187');
@@ -630,6 +679,25 @@ test('protocol playback advances, pauses and resets while challenge scenarios ch
   await expect(player.getByText('The proof belongs to a different challenge.')).toBeVisible();
 });
 
+test('protocol playback holds its step offscreen and resumes when visible', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  await page.goto(`${url}#/tls`);
+  const player = page.getByRole('region', { name: 'Message sequence' });
+  const play = player.getByRole('button', { name: 'Play', exact: true });
+  await play.click();
+  await page.locator('footer').evaluate((footer) => footer.scrollIntoView());
+  await expect(player).not.toBeInViewport();
+  await page.clock.fastForward(3_000);
+  await expect(player.getByRole('status')).toContainText('Step 1');
+  await player.getByRole('button', { name: 'Pause' }).scrollIntoViewIfNeeded();
+  await expect(player).toBeInViewport();
+  await expect(player.getByRole('status')).toContainText('Step 2');
+  const notes = page.getByRole('region', { name: 'Study notes' });
+  await notes.getByText('Research', { exact: true }).click();
+  await expect(notes.getByRole('link', { name: 'RFC 9846 · Key schedule' })).toHaveAttribute('href', /rfc9846\.html#section-7\.1$/);
+});
+
 test('PKI distinguishes trusted, expired, mismatched, untrusted and revoked certificate paths', async ({ page }) => {
   await page.goto(`${url}#/pki`);
   const player = page.getByRole('region', { name: 'Message sequence' });
@@ -707,6 +775,10 @@ test('conceptual advanced labs label and respond to circuit, lattice and proof i
   await expect(page.getByText('Multiplicative depth · 2')).toBeVisible();
   for (const name of ['Model encryption', 'Model evaluation', 'Show plaintext reference']) await page.getByRole('button', { name }).click();
   await expect(page.getByLabel('Plaintext reference')).toHaveText('36');
+  const notes = page.getByRole('region', { name: 'Study notes' });
+  await notes.getByText('Research', { exact: true }).click();
+  await expect(notes.getByText(/Leveled schemes let you choose parameters/)).toBeVisible();
+  await expect(notes.getByText(/Fully homomorphic schemes support circuits of arbitrary depth/)).toBeVisible();
   await page.goto(`${url}#/post-quantum`);
   await page.getByRole('slider', { name: 'Horizontal offset' }).press('End');
   await expect(page.getByText('(2, 1) + (3, 0) = (5, 1)')).toBeVisible();
@@ -756,6 +828,18 @@ test('foundations traces all nine exercises and updates diagrams from input', as
   const modern = page.getByRole('region', { name: 'Apply the mathematics' });
   await modern.getByRole('link', { name: 'Diffie–Hellman' }).click();
   await expect(page.getByRole('heading', { name: 'Diffie–Hellman', exact: true })).toBeVisible();
+});
+
+test('the Caesar beginner exercise guides a complete round trip', async ({ page }) => {
+  await page.goto(`${url}#/caesar`);
+  const guide = page.getByRole('complementary', { name: 'Beginner guide' });
+  await guide.getByText('Start here').click();
+  await expect(guide.getByText(/Choose Use output as input to decrypt D and recover A/)).toBeVisible();
+  await page.getByRole('textbox', { name: 'Plaintext', exact: true }).fill('A');
+  await page.getByRole('textbox', { name: 'Shift', exact: true }).fill('3');
+  await expect(page.getByLabel('Ciphertext result')).toHaveText('D');
+  await page.getByRole('button', { name: 'Use output as input' }).press('Enter');
+  await expect(page.getByLabel('Plaintext result')).toHaveText('A');
 });
 
 test('classical workbench runs all six examples in both directions and validates edits', async ({ page }) => {

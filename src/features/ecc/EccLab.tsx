@@ -14,6 +14,7 @@ import './ecc.css';
 type Operation = 'add' | 'double' | 'reflect' | 'multiply' | 'log';
 const realExample = { a: '-1', b: '1', px: '-1', qx: '0', pSign: 1 as 1 | -1, qSign: 1 as 1 | -1, scalar: '3' };
 const fieldExample = { a: '2', b: '2', p: '17', left: '(5, 1)', right: '(6, 3)', scalar: '5' };
+const fieldExampleTarget = '(9, 16)';
 
 function integer(value: string, name: string) {
   if (!/^-?\d{1,6}$/.test(value.trim())) throw new RangeError(`${name} needs a whole number of up to six digits.`);
@@ -153,7 +154,7 @@ function RealWorkbench() {
 function PrimeWorkbench() {
   const [values, setValues] = useState(fieldExample);
   const [operation, setOperation] = useState<Operation>('add');
-  const [targetIndex, setTargetIndex] = useState(5);
+  const [target, setTarget] = useState(fieldExampleTarget);
   const set = (name: keyof typeof values, value: string) => setValues((previous) => ({ ...previous, [name]: value }));
   const dataset = useMemo(() => {
     try {
@@ -168,8 +169,10 @@ function PrimeWorkbench() {
   const right = points.find((point) => formatPoint(point) === values.right) ?? (values.right === '∞' ? null : points[1] ?? points[0] ?? null);
   const orbit = operation === 'log' && dataset.curve ? fieldOrbit(dataset.curve, left) : [];
   const scalar = /^\d{1,6}$/.test(values.scalar.trim()) ? Number(values.scalar) : -1;
-  const targetPoint = orbit[Math.min(targetIndex, orbit.length - 1)];
-  const searchResult = orbit.findIndex((point) => formatPoint(point) === formatPoint(targetPoint));
+  const targets = [null, ...points];
+  const targetPoint = targets.find((point) => formatPoint(point) === target) ?? null;
+  const targetLabel = formatPoint(targetPoint);
+  const searchResult = orbit.findIndex((point) => formatPoint(point) === targetLabel);
   let error = dataset.error;
   let result: Point<bigint> = null;
   let steps: string[] = [];
@@ -177,7 +180,9 @@ function PrimeWorkbench() {
     const curve = dataset.curve;
     if (operation === 'log') {
       result = targetPoint;
-      steps = orbit.slice(0, searchResult + 1).map((point, index) => `Try ${index}P = ${formatPoint(point)}. ${index === searchResult ? 'Matches the target.' : 'Continue by adding P.'}`);
+      const attempts = searchResult < 0 ? orbit : orbit.slice(0, searchResult + 1);
+      steps = attempts.map((point, index) => `Try ${index}P = ${formatPoint(point)}. ${index === searchResult ? 'Matches the target.' : 'Continue by adding P.'}`);
+      if (searchResult < 0) steps.push(`${orbit.length}P returns to ∞. The cycle repeats without reaching ${targetLabel}.`);
     } else if (operation === 'reflect') {
       result = left && { x: left.x, y: residue(-left.y, curve.p) };
       steps = [left ? `Keep x and reduce −y modulo ${curve.p}. −P = ${formatPoint(result)}.` : 'The identity is its own inverse.'];
@@ -218,16 +223,14 @@ function PrimeWorkbench() {
           {pointControl('Point P', left, 'left')}
           {operation === 'add' && pointControl('Point Q', right, 'right')}
           {operation === 'multiply' && numberField('Scalar k', values.scalar, (value) => set('scalar', value))}
-          {operation === 'log' && <label className="lab-field">Target for the search<select value={searchResult} onChange={(event) => setTargetIndex(Number(event.currentTarget.value))}>
-            {orbit.map((point, index) => ({ label: formatPoint(point), index }))
-              .sort((left, right) => left.label.localeCompare(right.label, undefined, { numeric: true }))
-              .map(({ label, index }) => <option key={label} value={index}>{label}</option>)}
+          {operation === 'log' && <label className="lab-field">Target for the search<select value={targetLabel} onChange={(event) => setTarget(event.currentTarget.value)}>
+            {targets.map((point) => <option key={formatPoint(point)}>{formatPoint(point)}</option>)}
           </select></label>}
         </>}
         <div className="lab-actions"><button className="lab-button lab-button--quiet" type="button" onClick={() => {
           setValues(fieldExample);
           setOperation('add');
-          setTargetIndex(5);
+          setTarget(fieldExampleTarget);
         }}>Reset example</button></div>
       </div>
       <div className="workbench-stage">
@@ -240,9 +243,9 @@ function PrimeWorkbench() {
           {operation === 'log' && <p className="lab-note">Given P and R, find k with kP = R. This small cycle has {orbit.length} elements. The walkthrough tests successive multiples to show how reversing the calculation differs from computing it. Cryptographic groups are far too large for this search.</p>}
           {!error && <>
             <output className="workbench-result" aria-label="Curve result">
-              {operation === 'log' ? `Find k for R = ${formatPoint(result)}` : `R = ${formatPoint(result)}`}
+              {operation === 'log' ? (searchResult < 0 ? `No k reaches R = ${targetLabel}` : `Find k for R = ${targetLabel}`) : `R = ${formatPoint(result)}`}
             </output>
-            <CalculationSteps key={JSON.stringify([values, operation, searchResult])} steps={steps} />
+            <CalculationSteps key={JSON.stringify([values, operation, targetLabel])} steps={steps} />
           </>}
         </>}
       </div>

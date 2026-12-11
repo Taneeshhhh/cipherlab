@@ -138,6 +138,13 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 - The catalog filters immediately and retains the search across category changes. Shared Study Notes reveal on entry. The mathematics and cryptography engines remain on their existing interfaces.
 - Verified the production build, TypeScript, 106 Vitest tests, and all 32 Edge Playwright tests. Inspected the dial, signature transfer, catalog, and Euclidean walkthrough at 1440 px in dark mode and 390 px in light mode. The production preview reported no console errors or horizontal overflow in those checks.
 
+### Phase 7 audit and Phase 8 remediation
+
+- The two independent read-only audits identified five medium and five low findings. All ten were confirmed and resolved. No critical or high findings were reported.
+- Cryptography and educational accuracy: enforce detached AES-GCM field lengths, make the Caesar round trip match the beginner instructions, cite RFC 9846 in TLS and related key-exchange material, demonstrate an ECC discrete logarithm with no solution for the selected base, and distinguish somewhat, leveled, and fully homomorphic encryption in the conceptual FHE lesson.
+- Accessibility and interaction: identify and focus invalid RSA key fields, provide a mobile keyboard shortcut to filtered results, suspend protocol playback offscreen, surface the landing-page motion control at mobile widths, and provide recovery links for unknown routes.
+- Verification passed the production build, TypeScript, 107 Vitest tests, 37 Edge Playwright tests, and a one-off ESLint pass over 93 TypeScript files using the cached TypeScript parser. Inspected nine screenshots from the production preview at 1440 px in dark mode and 320 px in light mode. The preview reported no horizontal overflow, console errors, or page errors in the inspected journeys.
+
 ### Reuse patterns and extraction points
 
 | Pattern | Start with | Reuse when justified |

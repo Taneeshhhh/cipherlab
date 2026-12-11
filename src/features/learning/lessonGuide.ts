@@ -61,7 +61,7 @@ export const lessonGuides: Record<string, LessonGuide> = {
     'A clock can use a composite modulus. Division by every nonzero position only works when the modulus is prime.', 'Where does 17 land on a 12-position clock?', 'At 5, because 17 = 12 + 5.', handbook),
   caesar: guide(
     'Imagine placing a second alphabet underneath the first and sliding it along. Each original letter now points to its replacement.',
-    ['Plaintext', 'Ciphertext', 'Key'], 'Select Caesar. Encrypt A with shift 3, then switch to decryption and recover A.',
+    ['Plaintext', 'Ciphertext', 'Key'], 'Select Caesar. Encrypt A with shift 3 to get D. Choose Use output as input to decrypt D and recover A.',
     'Caesar assigns A = 0 … Z = 25 and computes c = (m + k) mod 26.', 'Y = 24. With k = 3, 27 mod 26 = 1, so Y becomes B.',
     'for each letter at index m\n  write alphabet[(m + shift) mod 26]', ['prime-numbers'],
     'Caesar has only 26 possible shifts. Try them all and inspect which candidate reads sensibly. Classical ciphers are historical teaching tools.',

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { categories, categoryHref, categoryIds, experiments, statusLabels, type CategoryId } from '../../app/experiments';
 import { lessonGuides } from '../learning/lessonGuide';
@@ -7,6 +7,7 @@ import './catalog.css';
 
 export default function ExperimentIndex({ activeCategory }: { activeCategory?: CategoryId }) {
   const [query, setQuery] = useState('');
+  const results = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const transition = { duration: reduceMotion ? 0 : 0.2 };
   const sections = activeCategory ? [activeCategory] : categoryIds;
@@ -27,9 +28,17 @@ export default function ExperimentIndex({ activeCategory }: { activeCategory?: C
             <input type="search" id="experiment-search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} />
           </div>
         </div>
-        <p className="lab-note catalog-result-count" role="status">{query.trim() && (
-          `${matches.length} ${matches.length === 1 ? 'experiment' : 'experiments'} found.`
-        )}</p>
+        <div className="catalog-search-feedback">
+          <p className="lab-note catalog-result-count" role="status">{query.trim() && (
+            `${matches.length} ${matches.length === 1 ? 'experiment' : 'experiments'} found.`
+          )}</p>
+          {query.trim() && matches.length > 0 && <button type="button" className="catalog-jump text-link"
+            onClick={() => {
+              const firstResult = results.current?.querySelector('a');
+              firstResult?.focus({ preventScroll: true });
+              firstResult?.scrollIntoView({ block: 'center' });
+            }}>Jump to results</button>}
+        </div>
       </header>
       <div className="catalog-layout">
         <nav aria-label="Experiment categories" className="catalog-nav">
@@ -40,7 +49,7 @@ export default function ExperimentIndex({ activeCategory }: { activeCategory?: C
             </a>
           ))}
         </nav>
-        <div className="catalog-sections">
+        <div ref={results} className="catalog-sections">
           {matches.length === 0 && <p className="lab-note">No experiments match this search.</p>}
           {sections.map((category) => (
             (!query.trim() || matches.some((experiment) => experiment.category === category)) && <motion.section

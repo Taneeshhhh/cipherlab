@@ -74,20 +74,21 @@ export function App() {
   const inCatalog = route === '#/experiments' || activeCategory !== undefined;
   const inPath = route === '#/learn';
   const inGlossary = route === '#/glossary';
+  const atHome = route === '#/';
   const Lab = experiment && labPages.get(experiment.id);
   const main = useRef<HTMLElement>(null);
   const previousRoute = useRef(route);
 
   useEffect(() => {
     const title = experiment?.title ?? (inCatalog ? (activeCategory ? categories[activeCategory] : 'Experiment index')
-      : inPath ? 'Beginner learning path' : inGlossary ? 'Glossary' : undefined);
+      : inPath ? 'Beginner learning path' : inGlossary ? 'Glossary' : atHome ? undefined : 'Page not found');
     document.title = title ? `${title} | CipherLab` : 'CipherLab';
     if (previousRoute.current !== route) {
       previousRoute.current = route;
       window.scrollTo({ top: 0, behavior: 'instant' });
       main.current?.focus({ preventScroll: true });
     }
-  }, [activeCategory, experiment, inCatalog, inGlossary, inPath, route]);
+  }, [activeCategory, atHome, experiment, inCatalog, inGlossary, inPath, route]);
 
   return (
     <div className="app-shell">
@@ -109,7 +110,16 @@ export function App() {
           </LearningLabFrame> :
             experiment ? <ExperimentPreview experiment={experiment} /> :
             inCatalog ? <ExperimentIndex activeCategory={activeCategory} /> :
-              inPath ? <LearningPath /> : inGlossary ? <Glossary /> : <LandingPage />}
+              inPath ? <LearningPath /> : inGlossary ? <Glossary /> : atHome ? <LandingPage /> : (
+                <section className="experiment-preview site-width" aria-labelledby="missing-page-title">
+                  <h1 id="missing-page-title">Page not found</h1>
+                  <p>Check the experiment index for the lesson you were looking for.</p>
+                  <div className="lab-actions">
+                    <a className="lab-button" href="#/experiments">Browse experiments</a>
+                    <a className="lab-link" href="#/">Return home</a>
+                  </div>
+                </section>
+              )}
         </Suspense>
       </main>
       <footer className="site-footer">

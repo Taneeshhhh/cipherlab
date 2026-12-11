@@ -136,7 +136,7 @@ export default function EcdhLab() {
           paragraphs: ['An attacker can replace unauthenticated public points in transit and establish a separate secret with each peer. TLS 1.3 can authenticate the handshake with signatures and a certificate chain. The educational field is small enough to exhaustively search.'],
           references: [
             { title: 'MDN · SubtleCrypto.deriveBits()', href: 'https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveBits' },
-            { title: 'RFC 8446 · TLS 1.3', href: 'https://www.rfc-editor.org/rfc/rfc8446.html' },
+            { title: 'RFC 9846 · Elliptic Curve Diffie–Hellman in TLS 1.3', href: 'https://www.rfc-editor.org/rfc/rfc9846.html#section-7.4.2' },
           ],
         },
       }} />
