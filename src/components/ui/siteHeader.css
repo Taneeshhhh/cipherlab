@@ -1,0 +1,62 @@
+.site-nav button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-paper);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.site-nav button span { color: var(--color-accent); }
+.site-nav button:hover { color: var(--color-accent); }
+
+.lab-directory {
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 2rem), 69rem);
+  max-height: min(87dvh, 54rem);
+  margin: auto;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-control);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.lab-directory::backdrop { background: rgb(1 0 1 / 62%); }
+
+.lab-directory-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+}
+
+.lab-directory-heading h2 {
+  font: 400 clamp(2.3rem, 6vw, 4.5rem) / 0.95 var(--font-display);
+}
+
+.lab-directory-heading button { flex: none; }
+
+.lab-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.9rem clamp(1rem, 3vw, 2rem);
+  align-items: start;
+}
+
+.lab-directory-grid section { border-top: 1px solid var(--color-rule); }
+.lab-directory-grid h3 { padding-block: 0.6rem 0.25rem; color: var(--color-accent); font-size: 0.875rem; }
+.lab-directory-grid a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.35rem;
+  text-underline-offset: 0.2em;
+}
+.lab-directory-grid a:hover { background: var(--color-petrol); }
+.lab-directory-grid a[aria-current] { color: var(--color-accent); text-decoration: underline; }

@@ -84,15 +84,15 @@ const definitions: readonly ExperimentDefinition[] = [
     prerequisites: ['Elliptic curve point addition', 'Scalar multiplication'], related: ['ecc', 'diffie-hellman', 'digital-signatures', 'pki', 'tls'],
   },
   {
-    id: 'elgamal', title: 'ElGamal encryption', category: 'asymmetric', release: 'future', difficulty: 'Advanced',
-    status: 'planned', mode: 'computation',
+    id: 'elgamal', title: 'ElGamal encryption', category: 'asymmetric', release: 4, difficulty: 'Advanced',
+    status: 'available', load: () => import('../features/asymmetric/ElgamalLab'), mode: 'computation',
     summary: 'Explore how an ephemeral scalar randomises public-key encryption.',
     limitations: 'Textbook ElGamal is malleable. Small example groups are for teaching.',
     prerequisites: ['Cyclic groups', 'Diffie–Hellman'], related: ['diffie-hellman', 'ecc'],
   },
   {
-    id: 'rabin', title: 'Rabin cryptosystem', category: 'asymmetric', release: 'future', difficulty: 'Advanced',
-    status: 'planned', mode: 'computation',
+    id: 'rabin', title: 'Rabin cryptosystem', category: 'asymmetric', release: 4, difficulty: 'Advanced',
+    status: 'available', load: () => import('../features/asymmetric/RabinLab'), mode: 'computation',
     summary: 'Square a message modulo a composite and explore the ambiguity of its square roots.',
     limitations: 'Textbook squaring is deterministic. Recovering the intended message requires disambiguating the roots.',
     prerequisites: ['Prime numbers', 'Chinese remainder theorem'], related: ['prime-numbers', 'rsa'],
@@ -189,11 +189,11 @@ const definitions: readonly ExperimentDefinition[] = [
     prerequisites: ['Graphs', 'Randomness'], related: ['challenge-response', 'hashing'],
   },
   {
-    id: 'image-encryption', title: 'Image encryption comparisons', category: 'symmetric', release: 'future', difficulty: 'Intermediate',
-    status: 'planned', mode: 'computation',
+    id: 'image-encryption', title: 'Image encryption comparisons', category: 'symmetric', release: 4, difficulty: 'Intermediate',
+    status: 'available', load: () => import('../features/symmetric/ImageEncryptionLab'), mode: 'computation',
     summary: 'Compare how block encryption modes affect structure in an image.',
     limitations: 'Use synthetic or locally selected images. Visual appearance alone provides no security guarantee.',
-    prerequisites: ['Image bytes', 'Block cipher modes'], related: ['block-modes'],
+    prerequisites: ['Image bytes', 'Block cipher modes'], related: ['aes', 'block-modes'],
   },
   {
     id: 'encrypted-computation', title: 'Computation on encrypted data', category: 'privacy', release: 4, difficulty: 'Advanced',
@@ -209,8 +209,11 @@ export const experiments: readonly Experiment[] = definitions.map((experiment) =
   href: `#/${experiment.id}`,
 }));
 
-const featuredIds = new Set(['rsa', 'diffie-hellman', 'hashing']);
-export const featuredExperiments = experiments.filter(({ id }) => featuredIds.has(id));
+export const availableExperimentGroups = categoryIds.map((id) => ({
+  id,
+  title: categories[id],
+  labs: experiments.filter((experiment) => experiment.category === id && experiment.status === 'available'),
+})).filter(({ labs }) => labs.length > 0);
 
 export const statusLabels = {
   planned: 'Planned',

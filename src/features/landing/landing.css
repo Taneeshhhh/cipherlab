@@ -535,6 +535,9 @@
   list-style: none;
 }
 
+.landing-index-groups { display: grid; gap: clamp(1.35rem, 3.7vw, 3rem); }
+.landing-index-groups h3 { margin-bottom: 0.55rem; color: var(--color-accent); font: 500 0.8rem / 1.5 var(--font-mono); }
+
 .landing-index li { border-bottom: 1px solid var(--color-rule); }
 
 .landing-index a {

@@ -25,7 +25,7 @@ CipherLab is an experimental scientific publication built around interactive mat
 
 1. **Opening and live figure.** Stacked Source Sans lines lead into an italic Instrument Serif line. The typographic composition sits asymmetrically beside the live SVG. The canvas draws binary digits and mathematical glyphs that settle toward a scaffold derived from powers of 3 modulo 17. The 2.55-second opening yields to sparse ambient movement. Text, SVG and controls keep stable positions and are usable throughout.
 2. **Worked step.** A full-width petrol section follows the initial dial step from multiplication to reduction. Equations align as the reader scrolls on browsers with native view timelines. The same formulas are readable with static presentation. Native page scrolling and focus remain available.
-3. **Experiment index.** A large title anchors a compact featured list of RSA, Diffie–Hellman, and SHA-256. Each row uses a brief description and mathematical notation. The full index is available from the header and the landing collection.
+3. **Experiment directory.** A large title anchors the full set of available labs, grouped by category. Each row pairs the experiment with a short description and any notation supplied by the registry. The header opens the same groups in a keyboard-accessible dialog. Learn and Index stay visible in the header.
 
 The circular SVG seal marks the experiment action. A typographic marquee separates the live instrument and the worked example. The folio numbers identify the two sections in that reading order. Both loops stop when they leave the viewport, when the tab is hidden, or when the reader pauses motion. Reduced motion displays both marks statically.
 
@@ -46,6 +46,8 @@ Use both semantic palettes across the labs. The beginner strip doubles as an art
 ## Growing collection
 
 The full index uses a large editorial title, a category rail on desktop, and a two-column category list on narrow screens. Ruled rows expose each experiment's title, difficulty, release, and implementation status. A selected category has its own route and an explicit current state. Each preview links to its category and selected related experiments, with prerequisites and limitations in the reading order.
+
+The header directory presents navigation only. It restores focus to its trigger on Escape and moves focus to the main content after route navigation. The landing directory keeps the editorial dividers and uses the same registry groups. Worked-example buttons run the preset when they sit next to a manual calculation, and reset the walkthrough when the calculation updates live.
 
 Use **Planned**, **In development**, and **Available** consistently. Category links and previews are navigational surfaces. Available experiments open the actual lab. Keep execution mode distinct from release status. In a mixed experiment, identify computed outputs and simulated events at their point of use. Reserve animated public channels, trust paths, and mathematical traces for information they help the learner follow.
 

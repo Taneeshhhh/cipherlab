@@ -75,8 +75,9 @@ export default function FoundationsLab() {
   const [lesson, setLesson] = useState<Lesson>('primes');
   const [values, setValues] = useState(startingValues('primes'));
   const [operation, setOperation] = useState<FieldOperation>('divide');
+  const [exampleRun, setExampleRun] = useState(0);
   const current = lessons[lesson];
-  const stepKey = JSON.stringify([lesson, values, operation]);
+  const stepKey = JSON.stringify([lesson, values, operation, exampleRun]);
   let report: ReturnType<typeof calculateLesson> | undefined;
   let error = '';
   try {
@@ -86,6 +87,7 @@ export default function FoundationsLab() {
   }
 
   function selectLesson(next: Lesson) {
+    setExampleRun((run) => run + 1);
     setLesson(next);
     setValues(startingValues(next));
     setOperation('divide');

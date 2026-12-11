@@ -140,6 +140,8 @@ export default function HashingLab() {
   const [messages, setMessages] = useState(example);
   const [bit, setBit] = useState<number | null>(null);
   const [run, setRun] = useState<ComparisonRun | null>(null);
+  const [exampleRun, setExampleRun] = useState(0);
+  const [exampleLoaded, setExampleLoaded] = useState(false);
   const { a, b } = messages;
   const leftBytes = useMemo(() => encoder.encode(a), [a]);
   const selected = bit === null || leftBytes.length === 0 ? null : Math.min(bit, leftBytes.length * 8 - 1);
@@ -172,13 +174,21 @@ export default function HashingLab() {
         <div className="hash-section-header">
           <h2 className="lab-section-title" id="hash-inputs-title">Messages and digests</h2>
           <div className="lab-actions">
-            <button type="button" className="lab-button lab-button--quiet" onClick={() => { setBit(null); setMessages(example); }}>Load one-bit example</button>
-            <button type="button" className="lab-button lab-button--quiet" onClick={() => { setBit(null); setMessages({ a, b: a }); }}>Match messages</button>
+            <button type="button" className="lab-button lab-button--quiet" onClick={() => {
+              setBit(null); setMessages(example);
+              setExampleRun((version) => version + 1); setExampleLoaded(true);
+            }}>Load one-bit example</button>
+            <button type="button" className="lab-button lab-button--quiet" onClick={() => {
+              setExampleLoaded(false); setBit(null); setMessages({ a, b: a });
+            }}>Match messages</button>
             <button type="button" className="lab-button lab-button--quiet" aria-pressed={bit !== null}
-              disabled={bit === null && leftBytes.length === 0} onClick={() => setBit(bit === null ? leftBytes.length * 8 - 1 : null)}>Flip an input bit</button>
+              disabled={bit === null && leftBytes.length === 0} onClick={() => {
+                setExampleLoaded(false); setBit(bit === null ? leftBytes.length * 8 - 1 : null);
+              }}>Flip an input bit</button>
           </div>
         </div>
         <div className="hash-input-distance" data-flipping={selected !== null}>
+          {exampleLoaded && result && <p className="lab-note" role="status">One-bit example loaded. The last bit of the third byte differs.</p>}
           <p className="lab-note">{distance === null ? 'Input bit distance requires equal byte lengths.'
             : `Input distance · ${distance} of ${inputs.left.length * 8} bits changed`}</p>
           {selected !== null && <div className="hash-bit-flip">
@@ -193,16 +203,20 @@ export default function HashingLab() {
           {bit !== null && selected === null && <p className="lab-note">Enter a message in A to select a bit.</p>}
         </div>
         <div className="hash-split">
-          <MessageColumn label="A" text={a} bytes={inputs.left} digest={result?.left} onChange={(value) => setMessages((previous) => ({ ...previous, a: value }))} />
-          <MessageColumn label="B" text={b} bytes={inputs.right} digest={result?.right}
-            onChange={selected === null ? (value) => setMessages((previous) => ({ ...previous, b: value })) : undefined} />
+          <MessageColumn key={`a-${exampleRun}`} label="A" text={a} bytes={inputs.left} digest={result?.left} onChange={(value) => {
+            setExampleLoaded(false); setMessages((previous) => ({ ...previous, a: value }));
+          }} />
+          <MessageColumn key={`b-${exampleRun}`} label="B" text={b} bytes={inputs.right} digest={result?.right}
+            onChange={selected === null ? (value) => {
+              setExampleLoaded(false); setMessages((previous) => ({ ...previous, b: value }));
+            } : undefined} />
         </div>
       </section>
       <IntegrityGuide />
       <section className="hash-avalanche" aria-labelledby="hash-avalanche-title" aria-busy={current === null}>
         <h2 className="lab-section-title" id="hash-avalanche-title">Avalanche map</h2>
         <p className="lab-equation">Distance = Σ (bit A ⊕ bit B)</p>
-        {result && <BitMatrix comparison={result.comparison} />}
+        {result && <BitMatrix key={exampleRun} comparison={result.comparison} />}
         {current?.status === 'error' && <p className="lab-error" role="alert">{current.message}</p>}
         {current === null && <p className="hash-pending lab-note" role="status">Computing both digests…</p>}
       </section>

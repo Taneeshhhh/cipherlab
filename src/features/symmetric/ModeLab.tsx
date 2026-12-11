@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState } from 'react';
 import { decodeHex } from '../../crypto/aes';
 import { describeModeBlocks, encryptAesMode, gcmInitialCounter, verifyGcmTag, type AesMode } from '../../crypto/aesModes';
 import { bytesToHex } from '../../crypto/hashing';
@@ -119,17 +119,16 @@ export default function ModeLab() {
     }
   }
 
-  async function run(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function run(values = { key, plaintext, parameter, aad }) {
     clear();
     const version = revision.current;
     setPending(true);
     try {
       const input = {
-        key: decodeHex(key, 'AES-128 key', 16),
-        plaintext: decodeHex(plaintext, 'Plaintext'),
-        parameter: mode === 'ECB' ? new Uint8Array() : decodeHex(parameter, parameterLabels[mode], mode === 'GCM' ? 12 : 16),
-        aad: mode === 'GCM' ? decodeHex(aad, 'Associated data') : new Uint8Array(),
+        key: decodeHex(values.key, 'AES-128 key', 16),
+        plaintext: decodeHex(values.plaintext, 'Plaintext'),
+        parameter: mode === 'ECB' ? new Uint8Array() : decodeHex(values.parameter, parameterLabels[mode], mode === 'GCM' ? 12 : 16),
+        aad: mode === 'GCM' ? decodeHex(values.aad, 'Associated data') : new Uint8Array(),
       };
       if (input.plaintext.length > 256 || input.aad.length > 256) throw new RangeError('Keep plaintext and associated data at 256 bytes or less for the block diagram.');
       const encrypted = await encryptAesMode(mode, input);
@@ -169,7 +168,7 @@ export default function ModeLab() {
         <p className="lab-deck">Trace what each AES block depends on. Compare independent blocks, chaining, and counters, then check how a GCM tag authenticates the result.</p>
       </header>
       <section className="workbench-layout" aria-labelledby="mode-inspector-title">
-        <form className="workbench-controls" onSubmit={(event) => void run(event)} autoComplete="off">
+        <form className="workbench-controls" onSubmit={(event) => { event.preventDefault(); void run(); }} autoComplete="off">
           <div className="lab-field">
             <label htmlFor="mode-select">Mode</label>
             <select id="mode-select" value={mode} onChange={(event) => {
@@ -208,7 +207,9 @@ export default function ModeLab() {
           <div className="lab-actions">
             <button className="lab-button" type="submit" disabled={pending}>{pending ? 'Encrypting…' : 'Encrypt blocks'}</button>
             <button type="button" className="lab-button lab-button--quiet" onClick={() => {
-              setPlaintext(samplePlaintext); setKey(sampleKey); setParameter(sampleParameters[mode]); setAad(''); clear();
+              const sample = { plaintext: samplePlaintext, key: sampleKey, parameter: sampleParameters[mode], aad: '' };
+              setPlaintext(sample.plaintext); setKey(sample.key); setParameter(sample.parameter); setAad(sample.aad);
+              void run(sample);
             }}>Load example</button>
           </div>
           {message && <p className="lab-error" role="alert">{message}</p>}

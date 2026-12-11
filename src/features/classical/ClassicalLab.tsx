@@ -58,8 +58,9 @@ export default function ClassicalLab() {
   const [direction, setDirection] = useState<Direction>('encrypt');
   const [message, setMessage] = useState(lessons.caesar.message);
   const [keys, setKeys] = useState(lessons.caesar.fields.map(([, value]) => value));
+  const [exampleRun, setExampleRun] = useState(0);
   const lesson = lessons[cipher];
-  const stepKey = JSON.stringify([cipher, direction, message, keys]);
+  const stepKey = JSON.stringify([cipher, direction, message, keys, exampleRun]);
   let report: ReturnType<typeof transformCipher> | undefined;
   let error = '';
   try {
@@ -69,6 +70,7 @@ export default function ClassicalLab() {
   }
 
   function loadExample(next: Cipher) {
+    setExampleRun((run) => run + 1);
     setCipher(next);
     setDirection('encrypt');
     setMessage(lessons[next].message);

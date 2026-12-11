@@ -1,5 +1,7 @@
-import { featuredExperiments } from '../../app/experiments';
+import { useEffect, useRef } from 'react';
+import { availableExperimentGroups } from '../../app/experiments';
 import { ThemeToggle } from './ThemeToggle';
+import './siteHeader.css';
 
 interface SiteHeaderProps {
   route: string;
@@ -7,6 +9,12 @@ interface SiteHeaderProps {
 }
 
 export function SiteHeader({ route, inCatalog }: SiteHeaderProps) {
+  const directory = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (directory.current?.open) directory.current.close();
+  }, [route]);
+
   return (
     <header className="site-header">
       <div className="site-width site-header__inner">
@@ -20,19 +28,30 @@ export function SiteHeader({ route, inCatalog }: SiteHeaderProps) {
         </a>
         <ThemeToggle />
         <nav className="site-nav" aria-label="Laboratories">
-          {featuredExperiments.map((experiment) => (
-            <a
-              key={experiment.id}
-              href={experiment.href}
-              aria-current={route === experiment.href ? 'page' : undefined}
-            >
-              {experiment.title}
-            </a>
-          ))}
+          <button type="button" aria-haspopup="dialog" onClick={() => directory.current?.showModal()}>
+            All laboratories <span aria-hidden="true">↘</span>
+          </button>
           <a href="#/learn" aria-current={route === '#/learn' ? 'page' : undefined}>Learn</a>
           <a href="#/experiments" aria-current={inCatalog ? 'location' : undefined}>Index</a>
         </nav>
       </div>
+      <dialog className="lab-directory" ref={directory} aria-labelledby="lab-directory-title">
+        <div className="lab-directory-heading">
+          <h2 id="lab-directory-title">All laboratories</h2>
+          <button type="button" className="lab-button lab-button--quiet" onClick={() => directory.current?.close()}>Close</button>
+        </div>
+        <nav className="lab-directory-grid" aria-label="All laboratory links">
+          {availableExperimentGroups.map(({ id, title, labs }) => (
+            <section key={id} aria-labelledby={`directory-${id}`}>
+              <h3 id={`directory-${id}`}>{title}</h3>
+              <ul>{labs.map((lab) => <li key={lab.id}>
+                <a href={lab.href} aria-current={route === lab.href ? 'page' : undefined}
+                  onClick={() => directory.current?.close()}>{lab.title}</a>
+              </li>)}</ul>
+            </section>
+          ))}
+        </nav>
+      </dialog>
     </header>
   );
 }

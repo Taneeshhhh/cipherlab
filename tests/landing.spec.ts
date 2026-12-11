@@ -130,11 +130,18 @@ test('opens the core labs and keeps focus on the new page', async ({ page }) => 
   await expect(notes.getByRole('link', { name: /RSA-OAEP/ })).toHaveAttribute('href', /rfc8017\.html#section-7\.1$/);
 
   const navigation = page.getByRole('navigation', { name: 'Laboratories' });
+  const openDirectory = navigation.getByRole('button', { name: 'All laboratories' });
+  const directory = page.getByRole('dialog', { name: 'All laboratories' });
   for (const name of ['Diffie–Hellman', 'SHA-256']) {
-    await navigation.getByRole('link', { name, exact: true }).click();
+    await openDirectory.press('Enter');
+    await directory.getByRole('link', { name, exact: true }).click();
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
     await expect(page.getByRole('main')).toBeFocused();
-    await expect(navigation.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page');
+    await openDirectory.press('Enter');
+    await expect(directory.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page');
+    await page.keyboard.press('Escape');
+    await expect(directory).not.toBeVisible();
+    await expect(openDirectory).toBeFocused();
   }
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Diffie–Hellman', exact: true })).toBeVisible();
@@ -158,6 +165,49 @@ test('beginners can navigate the path, record progress and open glossary entries
   await expect(page.getByRole('status')).toHaveText('1 term');
   await page.getByRole('link', { name: 'Public key infrastructure' }).press('Enter');
   await expect(page.getByRole('heading', { name: 'Public key infrastructure' })).toBeVisible();
+});
+
+test('the header directory and landing collection expose the same complete catalog', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto(url);
+  const collection = page.getByRole('region', { name: 'Experiments' }).locator('.landing-index a');
+  const links = async (locator: typeof collection) => locator.evaluateAll((entries) =>
+    entries.map((entry) => entry.getAttribute('href')).sort());
+  const open = page.getByRole('button', { name: 'All laboratories' });
+  await open.press('Enter');
+  const directory = page.getByRole('dialog', { name: 'All laboratories' });
+  await expect(directory.getByRole('button', { name: 'Close' })).toBeFocused();
+  await expect(directory.getByRole('link')).toHaveCount(23);
+  expect(await links(directory.getByRole('link'))).toEqual(await links(collection));
+  await directory.getByRole('link', { name: 'Rabin cryptosystem' }).press('Enter');
+  await expect(directory).not.toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Rabin cryptosystem' })).toBeVisible();
+  await expect(page.getByRole('main')).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('new catalog labs run their worked examples and expose inspectable results', async ({ page }) => {
+  const openExample = () => page.getByRole('button', { name: 'Load example', exact: true }).click();
+  await page.goto(`${url}#/elgamal`);
+  await openExample();
+  await expect(page.getByLabel('Ciphertext pair')).toHaveText(/8,\s*12/);
+  await expect(page.getByLabel('Recovered message')).toHaveText('8');
+  await page.getByRole('region', { name: 'Study notes' }).locator('summary').filter({ hasText: /^Mathematics$/ }).click();
+  await expect(page.getByRole('heading', { name: 'Pseudocode' })).toBeVisible();
+  await page.goto(`${url}#/rabin`);
+  await openExample();
+  await expect(page.getByLabel('Ciphertext', { exact: true })).toHaveText('15');
+  await expect(page.getByLabel('Candidate roots')).toHaveText(/13.*20.*57.*64/);
+  await page.goto(`${url}#/image-encryption`);
+  await openExample();
+  await expect(page.getByText(/Comparison ready/)).toBeVisible();
+  await expect(page.getByRole('img', { name: 'ECB ciphertext pixels' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'CBC ciphertext pixels' })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Ciphertext mode' }).selectOption('GCM');
+  await expect(page.getByRole('img', { name: 'GCM ciphertext pixels' })).toBeVisible();
+  await expect(page.getByText('Authentication tag (hex)', { exact: true })).toBeVisible();
+  await page.getByRole('slider', { name: 'Pixel block' }).press('End');
+  await expect(page.getByLabel('Pixel block')).not.toHaveValue('1');
 });
 
 test('lab study levels, prerequisite links and answers support keyboard disclosure', async ({ page }) => {
@@ -206,7 +256,7 @@ test('reflows at desktop, tablet, and mobile widths with reduced motion', async 
   }
 });
 
-test('browses the categorized index, functional labs, and planned previews', async ({ page }) => {
+test('browses the categorized index and reaches the image lab through the legacy route', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(url);
   await page.getByRole('link', { name: 'Index', exact: true }).click();
@@ -230,9 +280,9 @@ test('browses the categorized index, functional labs, and planned previews', asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.goto(`${url}#/experiments/multimedia`);
   await expect(page.getByRole('heading', { name: 'Symmetric cryptography', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Image encryption comparisons' })).toHaveAccessibleDescription('Planned');
+  await expect(page.getByRole('link', { name: 'Image encryption comparisons' })).toHaveAccessibleDescription('Available');
   await page.getByRole('link', { name: 'Image encryption comparisons' }).click();
-  await expect(page.getByText('Planned experiment.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Image encryption comparisons' })).toBeVisible();
 });
 
 test('opening animation leaves the dial live and pauses after scrolling offscreen', async ({ page }) => {
@@ -295,14 +345,18 @@ test('theme changes cross-fade briefly and reduced motion swaps instantly', asyn
   const root = page.locator('html');
   await expect(root).toHaveAttribute('data-theme', 'dark');
 
+  await root.evaluate((element) => {
+    const observer = new MutationObserver(() => {
+      if (!element.classList.contains('theme-transition')) return;
+      element.setAttribute('data-observed-theme-duration', getComputedStyle(element).transitionDuration);
+      observer.disconnect();
+    });
+    observer.observe(element, { attributes: true, attributeFilter: ['class'] });
+  });
   await page.getByRole('button', { name: 'Switch to light theme' }).press('Enter');
-  await expect(root).toHaveClass(/theme-transition/);
+  await expect(root).toHaveAttribute('data-observed-theme-duration', '0.28s');
+  await expect(root).not.toHaveClass(/theme-transition/);
   await expect(root).toHaveCSS('background-color', 'rgb(244, 248, 250)');
-  await expect(root).toHaveCSS('transition-duration', '0.28s');
-  await expect.poll(
-    () => root.evaluate((element) => element.classList.contains('theme-transition')),
-    { timeout: 4_000 },
-  ).toBe(false);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByRole('button', { name: 'Switch to dark theme' }).press('Enter');
@@ -366,8 +420,9 @@ test('RSA generates a key, traces numeric encryption and decryption, and invalid
   await expect(page.getByRole('alert')).toContainText('distinct prime');
   await page.getByLabel('Example preset').selectOption({ label: 'Smaller numbers' });
   await page.getByRole('button', { name: 'Load example' }).click();
-  await generate.click();
   await expect(page.getByTestId('rsa-modulus')).toHaveText('187');
+  await expect(page.getByTestId('rsa-ciphertext')).toHaveText(/^\d+$/);
+  await expect(page.getByTestId('rsa-recovered')).toHaveText('42');
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Prime p' })).toHaveValue('61');
   await expect(encrypt).toBeDisabled();
@@ -685,6 +740,8 @@ test('AES round inspector exposes FIPS states, final-round omission, and expande
   await expect(page.getByLabel('Expanded round key bytes', { exact: true })).toHaveText('d6aa74fdd2af72fadaa678f1d6ab76fe');
   await page.getByLabel('Round', { exact: true }).selectOption('10');
   await expect(page.getByRole('button', { name: 'MixColumns', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Load NIST example' }).click();
+  await expect(page.getByLabel('Round', { exact: true })).toHaveValue('0');
   await page.getByLabel('Input block (hex)', { exact: true }).fill('0');
   await expect(page.getByRole('alert')).toContainText('complete hexadecimal bytes');
   await page.getByRole('button', { name: 'Load NIST example' }).click();
@@ -697,7 +754,8 @@ test('mode inspector shows ECB equality, CBC chaining, counters, and GCM tag ver
   const mode = page.getByLabel('Mode', { exact: true });
   const encrypt = page.getByRole('button', { name: 'Encrypt blocks', exact: true });
   const ciphertext = page.getByLabel('Mode ciphertext', { exact: true });
-  await encrypt.click();
+  await page.getByLabel('Plaintext (hex)', { exact: true }).fill('invalid');
+  await page.getByRole('button', { name: 'Load example' }).click();
   await expect(ciphertext).toHaveText('3ad77bb40d7a3660a89ecaf32466ef97'.repeat(2));
   await mode.selectOption('CBC');
   await encrypt.click();

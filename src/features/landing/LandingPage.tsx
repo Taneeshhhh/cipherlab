@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { featuredExperiments } from '../../app/experiments';
+import { availableExperimentGroups } from '../../app/experiments';
 import { modPow } from '../../crypto/numberTheory';
 import { HeroAtmosphere } from './HeroAtmosphere';
 import { ResidueDial } from './ResidueDial';
@@ -107,8 +107,11 @@ export function LandingPage() {
           <h2 id="experiments-title" ref={experimentHeading} tabIndex={-1}>Experiments</h2>
           <a className="text-link experiment-index-link" href="#/experiments">Browse the full index</a>
         </div>
-        <ul className="landing-index">
-          {featuredExperiments.map((experiment) => (
+        <div className="landing-index-groups">
+          {availableExperimentGroups.map(({ id, title, labs }) => <section key={id} aria-labelledby={`landing-${id}-title`}>
+            <h3 id={`landing-${id}-title`}>{title}</h3>
+            <ul className="landing-index">
+              {labs.map((experiment) => (
             <li key={experiment.id}>
               <a href={experiment.href} aria-labelledby={`${experiment.id}-index-title`}>
                 <span className="landing-index-notation" aria-hidden="true">{experiment.notation}</span>
@@ -119,8 +122,10 @@ export function LandingPage() {
                 </svg>
               </a>
             </li>
-          ))}
-        </ul>
+              ))}
+            </ul>
+          </section>)}
+        </div>
       </section>
     </div>
   );

@@ -33,6 +33,14 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Enter values within the teaching range.';
 }
 
+function deriveKey(inputs: (typeof examples)[number]['inputs']) {
+  return generateRsaKeys(
+    parseWholeNumber(inputs.p, 'Prime p'),
+    parseWholeNumber(inputs.q, 'Prime q'),
+    parseWholeNumber(inputs.e, 'Public exponent e'),
+  );
+}
+
 function KeyDerivation({ keys }: { keys: RsaKeyGeneration }) {
   const { p, q, n, totient, publicKey: { e }, privateKey: { d }, inverse: { euclid } } = keys;
 
@@ -113,21 +121,33 @@ export default function RsaLab() {
     clearKeys();
   }
 
-  function loadExample(index: number) {
+  function resetToExample(index: number) {
+    const example = examples[index].inputs;
     setSelectedExample(String(index));
-    setInputs(examples[index].inputs);
+    setInputs(example);
     clearKeys();
+    return example;
+  }
+
+  function loadExample(index: number) {
+    const example = resetToExample(index);
+    try {
+      const pair = deriveKey(example);
+      const encrypted = encryptRsa(parseWholeNumber(example.m, 'Plaintext m'), pair.publicKey);
+      setKeys(pair);
+      setEncryption(encrypted);
+      setDecryption(decryptRsa(encrypted.result, pair.privateKey));
+      selectOperation('Encryption', encrypted);
+    } catch (error) {
+      setKeyError(errorMessage(error));
+    }
   }
 
   function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     clearKeys();
     try {
-      setKeys(generateRsaKeys(
-        parseWholeNumber(inputs.p, 'Prime p'),
-        parseWholeNumber(inputs.q, 'Prime q'),
-        parseWholeNumber(inputs.e, 'Public exponent e'),
-      ));
+      setKeys(deriveKey(inputs));
     } catch (error) {
       setKeyError(errorMessage(error));
     }
@@ -188,7 +208,7 @@ export default function RsaLab() {
             {keyError && <p className="lab-error" role="alert">{keyError}</p>}
             <div className="lab-actions">
               <button className="lab-button" type="submit">Generate keys</button>
-              <button className="lab-button lab-button--quiet" type="button" onClick={() => loadExample(0)}>Reset</button>
+              <button className="lab-button lab-button--quiet" type="button" onClick={() => resetToExample(0)}>Reset</button>
             </div>
           </form>
           <div className="rsa-presets">

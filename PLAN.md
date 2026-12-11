@@ -1,6 +1,6 @@
 # CipherLab implementation plan
 
-**Status:** Phase 6 is complete and committed. The landing, index, and 20 available labs share the revised editorial design and independently tuned light and dark palettes, and theme changes cross-fade without affecting reduced-motion readers.
+**Status:** Phase 6 is complete. The catalog follow-up makes all 23 available laboratories reachable from the header and landing page, and completes the three planned catalog entries shown in the audit.
 
 ## Repository and environment
 
@@ -121,7 +121,15 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 - Edge audits covered the landing, index, and representative ECC, TLS, and Paillier labs in both themes at desktop, tablet, and mobile widths. Reflow was checked down to 320 px. Scroll-aligned equations use native view timelines and remain static where unsupported. Ambient frame rates are intentional targets.
 - A theme change cross-fades the palette for 280 ms through a temporary `theme-transition` root class that is removed after the swap. The class is only added when motion is allowed, so reduced-motion readers keep the instant swap and no global transition stays behind. Edge Playwright coverage asserts the fading path, the 280 ms duration, the class cleanup, and the instant reduced-motion path.
 - The phase closed with the TypeScript check, 97 Vitest tests, the full Edge Playwright suite, and a production build. Local development and production audit commands are in [README.md](README.md).
-- Remaining limitations: numbered figure captions currently appear in the ECC, PKI, and AES laboratories, while the other labs keep captions as plain explanatory text. Screenshot captures were inspected during the phase but are not stored in the repository. Sustained frame timing on physical mobile hardware is still unmeasured.
+- Remaining visual limitations at the Phase 6 checkpoint include partial adoption of numbered figure captions and unmeasured sustained frame timing on physical mobile hardware. Playwright captures were inspected outside the repository.
+
+### Catalog follow-up before Phase 7
+
+- Confirmed Phase 6 had already landed at `1f81b35`, including its cross-fade, design notes, verification record, and local setup instructions. The follow-up is a separate change.
+- The header’s searchable catalog remains available through Index. All laboratories opens a grouped dialog, and the landing experiment collection uses the same available entries. Worked examples in RSA and block modes calculate in one action. Live workbenches reset their associated step or inspection when reloading an example, even when the preset inputs are already present.
+- ElGamal uses a validated safe-prime subgroup, traces both masks, and recovers its input from a ciphertext pair. Rabin uses distinct primes congruent to 3 modulo 4 and shows the four CRT combinations for coprime inputs. The image lab compares grayscale pixels using independent fresh keys in ECB, CBC, CTR, and GCM, with repeat counts, block bytes, a detached tag, and bounded local image input. All three have beginner guides, worked mathematics, research references, and knowledge checks.
+- Scope covers the three entries explicitly listed as planned in the catalog when the audit began. Separate research milestones and non-catalog roadmap items remain in their existing planning sections.
+- Verification passed the production build, TypeScript, 106 Vitest tests, and all 30 Edge Playwright tests. The initial regression run identified a timing-sensitive theme assertion and a preset change that made RSA Reset run the example. Both were corrected. Production screenshots of the directory and new labs were inspected at 1440 and 390 px, with an additional 320 px overflow check.
 
 ### Reuse patterns and extraction points
 
@@ -151,8 +159,8 @@ Deliver one usable lab at a time. Qualify historical or deliberately insecure mo
 | --- | --- | --- |
 | Mathematical foundations | Release 2 workbench covers primes and primality, GCD and extended Euclid, modular arithmetic and inverses, modular exponentiation, modular multiplication circles, Euler’s totient, CRT, and prime fields. Standalone Euler and Fermat theorem lessons are planned. | |
 | Classical cryptography | Release 2 workbench covers Caesar, Affine, Vigenère, Playfair, Hill, and rail-fence transposition. | |
-| Symmetric cryptography | AES in Release 1. ECB, CBC, CTR, and GCM in the implemented Release 2 mode lab, including an ECB image exhibit and DES and Triple DES historical notes. | A dedicated multimedia encryption lab. |
-| Asymmetric cryptography | RSA and ECC in Release 1, including point addition and scalar multiplication over finite fields. | ElGamal and Rabin. |
+| Symmetric cryptography | AES in Release 1. ECB, CBC, CTR, and GCM in Release 2, plus a dedicated image encryption comparison in Release 4. | |
+| Asymmetric cryptography | RSA and ECC in Release 1, including finite-field point addition and scalar multiplication. ElGamal and Rabin in Release 4. | |
 | Key exchange | Diffie–Hellman and ECDH in Release 1. | Hybrid key establishment. |
 | Integrity and authenticity | SHA-256 and avalanche in Release 1. HMAC, RSA-PSS, ECDSA, and historical notes on MD5 and SHA-1 in Release 2. | SHA-3. |
 | Identity and trust | Release 3 covers challenge-response, PKI, X.509, trust chains and verification, and Kerberos tickets. | |

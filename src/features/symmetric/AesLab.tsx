@@ -151,6 +151,7 @@ function RoundExplorer({ trace }: { trace: ReturnType<typeof traceAes128> }) {
 
 export default function AesLab() {
   const [inputs, setInputs] = useState(example);
+  const [exampleRun, setExampleRun] = useState(0);
   let trace: ReturnType<typeof traceAes128> | undefined;
   let error = '';
   try {
@@ -180,7 +181,10 @@ export default function AesLab() {
               autoComplete="off" spellCheck={false} />
           </div>
           <div className="lab-actions">
-            <button type="button" className="lab-button lab-button--quiet" onClick={() => setInputs(example)}>Load NIST example</button>
+            <button type="button" className="lab-button lab-button--quiet" onClick={() => {
+              setInputs(example);
+              setExampleRun((run) => run + 1);
+            }}>Load NIST example</button>
           </div>
           <div>
             <p className="lab-note">AES-128 ciphertext</p>
@@ -188,7 +192,7 @@ export default function AesLab() {
           </div>
         </div>
         <div className="workbench-stage">
-          {trace ? <RoundExplorer key={JSON.stringify(inputs)} trace={trace} /> : (
+          {trace ? <RoundExplorer key={JSON.stringify([inputs, exampleRun])} trace={trace} /> : (
             <><h2 id="aes-explorer-title" className="lab-section-title">Round explorer</h2><p className="lab-error" role="alert">{error}</p></>
           )}
         </div>

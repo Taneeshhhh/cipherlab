@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { categoryHref, categoryIds, experiments, featuredExperiments } from './experiments';
+import { availableExperimentGroups, categoryHref, categoryIds, experiments } from './experiments';
 
 describe('experiment registry', () => {
-  it('keeps experiment and catalog routes unique and preserves the featured URLs', () => {
+  it('keeps routes unique and catalogues every available lab once', () => {
     const routes = ['#/', '#/experiments', ...categoryIds.map(categoryHref), ...experiments.map(({ href }) => href)];
     expect(new Set(routes).size).toBe(routes.length);
-    expect(featuredExperiments.map(({ href }) => href)).toEqual(['#/rsa', '#/diffie-hellman', '#/hashing']);
+    expect(availableExperimentGroups.flatMap(({ labs }) => labs.map(({ href }) => href)).sort())
+      .toEqual(experiments.filter(({ status }) => status === 'available').map(({ href }) => href).sort());
     for (const { id, href } of experiments) {
       expect(id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
       expect(href).toBe(`#/${id}`);

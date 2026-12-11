@@ -1,0 +1,88 @@
+.image-encryption-exhibit {
+  display: grid;
+  gap: 1.15rem;
+  padding-block: clamp(1.9rem, 4vw, 4rem);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.image-encryption-exhibit h2 + p { margin-top: 0.6rem; }
+
+.image-encryption-controls {
+  display: grid;
+  grid-template-columns: 1fr minmax(7rem, 0.3fr) minmax(12rem, 0.55fr);
+  align-items: end;
+  gap: 0.9rem 1.1rem;
+}
+
+.image-encryption-controls input[type='file'] {
+  min-width: 0;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem;
+  border: 1px solid var(--color-control);
+}
+
+.image-encryption-controls input::file-selector-button {
+  margin-inline-end: 0.65rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--color-rule);
+  background: var(--color-petrol);
+  color: var(--color-paper);
+  cursor: pointer;
+}
+
+.image-encryption-plates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.9rem, 2.5vw, 2rem);
+  padding-top: 0.65rem;
+}
+
+.image-encryption-plate {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 10 / 7;
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  background: var(--color-petrol);
+  color: var(--color-muted);
+}
+
+.image-encryption-plate canvas,
+.image-encryption-plate img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.image-encryption-plates figcaption { padding: 0.65rem 0; border-bottom: 1px solid var(--color-rule); }
+.image-encryption-plates figcaption strong { color: var(--color-paper); }
+.image-encryption-plates figcaption span:last-child { display: block; color: var(--color-muted); font-size: 0.875rem; }
+
+.image-encryption-inspector {
+  display: grid;
+  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr);
+  gap: 1rem 2rem;
+  padding: 1rem;
+  border-left: 1px solid var(--color-teal);
+  background: var(--color-petrol);
+}
+
+.image-encryption-inspector input { width: 100%; min-height: 2.75rem; accent-color: var(--color-accent); }
+.image-encryption-inspector dl { display: grid; gap: 0.55rem; }
+.image-encryption-inspector dl > div { padding-bottom: 0.35rem; border-bottom: 1px solid var(--color-rule); }
+.image-encryption-inspector dd { overflow-wrap: anywhere; color: var(--color-accent); font-family: var(--font-mono); }
+
+@media (max-width: 790px) {
+  .image-encryption-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .image-encryption-controls .lab-actions { grid-column: 1 / -1; }
+}
+
+@media (max-width: 540px) {
+  .image-encryption-controls,
+  .image-encryption-inspector { grid-template-columns: minmax(0, 1fr); }
+  .image-encryption-plates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .image-encryption-plates figure:first-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 16rem); }
+}
