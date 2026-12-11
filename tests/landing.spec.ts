@@ -1,5 +1,8 @@
-import { expect, test } from '@playwright/test';
-import { createServer, type ViteDevServer } from 'vite';
+import { expect, test, type Page } from '@playwright/test';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { createServer, preview, type PreviewServer, type ViteDevServer } from 'vite';
+import { categories, categoryHref, categoryIds, experiments } from '../src/app/experiments';
 
 test('explores real geometry and the prime-field group with keyboard controls', async ({ page }) => {
   await page.goto(`${url}#/ecc`);
@@ -66,14 +69,18 @@ test('exchanges toy ECDH points and compares fresh Web Crypto P-256 secrets', as
   expect(errors).toEqual([]);
 });
 
-let server: ViteDevServer;
+let server: ViteDevServer | PreviewServer;
 let url: string;
+const production = process.env.CIPHERLAB_TEST_PRODUCTION === '1';
+const browserFailures = new WeakMap<Page, string[]>();
 
-// Start Vite on a free port without changing the repository's Edge configuration.
+// Use a free port in both modes and keep the existing Edge configuration.
 test.beforeAll(async () => {
-  server = await createServer({ server: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
+  const local = { host: '127.0.0.1', port: 0 };
+  server = production ? await preview({ preview: local, logLevel: 'error' })
+    : await createServer({ server: local, logLevel: 'error' });
   try {
-    await server.listen();
+    if ('listen' in server) await server.listen();
     const address = server.httpServer?.address();
     if (!address || typeof address === 'string') {
       throw new Error('Vite did not start on a local TCP port.');
@@ -87,6 +94,112 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await server?.close();
+});
+
+test.beforeEach(({ page }) => {
+  if (!production) return;
+  const failures: string[] = [];
+  browserFailures.set(page, failures);
+  page.on('pageerror', (error) => failures.push(error.message));
+  page.on('console', (entry) => { if (entry.type() === 'error') failures.push(entry.text()); });
+  page.on('request', (request) => {
+    const destination = new URL(request.url());
+    if (destination.origin !== new URL(url).origin) failures.push(`External request to ${destination.origin}`);
+    if (request.method() !== 'GET' || request.postData() !== null) failures.push(`Unexpected ${request.method()} request`);
+  });
+  page.on('response', (response) => {
+    if (response.status() >= 400) failures.push(`HTTP ${response.status()} loading ${new URL(response.url()).pathname}`);
+  });
+});
+
+test.afterEach(({ page }) => {
+  if (production) expect(browserFailures.get(page)).toEqual([]);
+});
+
+test('every catalog lab supports direct navigation, reload, and all study levels', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const sharedRoutes = ['#/', '#/experiments', '#/learn', '#/glossary', ...categoryIds.map(categoryHref)];
+  const knownRoutes = new Set([...sharedRoutes, ...experiments.map(({ href }) => href)]);
+  const headings = page.getByRole('main').getByRole('heading', { level: 1 });
+  for (const id of categoryIds) {
+    await page.goto(`${url}${categoryHref(id)}`);
+    await expect(page.getByRole('navigation', { name: 'Experiment categories' })
+      .getByRole('link', { name: categories[id], exact: true })).toHaveAttribute('aria-current', 'page');
+    const expected = experiments.filter(({ category }) => category === id).map(({ href }) => href).sort();
+    const rendered = await page.locator('.catalog-section h3 a').evaluateAll((links) => links.map((link) => link.getAttribute('href')).sort());
+    expect(rendered).toEqual(expected);
+  }
+
+  for (const experiment of experiments) {
+    await test.step(experiment.id, async () => {
+      await page.goto(`${url}${experiment.href}`);
+      await expect(page).toHaveTitle(`${experiment.title} | CipherLab`);
+      await expect(headings).toBeVisible();
+      const heading = await headings.innerText();
+      await page.reload();
+      await expect(page).toHaveTitle(`${experiment.title} | CipherLab`);
+      await expect(headings).toHaveText(heading);
+      await expect(page).toHaveURL(`${url}${experiment.href}`);
+      if (experiment.status !== 'available') {
+        await expect(page.locator('.experiment-preview__status')).toContainText(/planned|in development/i);
+        await expect(page.getByRole('complementary', { name: 'Beginner guide' })).toHaveCount(0);
+        return;
+      }
+
+      const guide = page.getByRole('complementary', { name: 'Beginner guide' });
+      await expect(guide).toContainText(`Exp. ${experiment.id}`);
+      if (experiment.mode === 'simulation') await expect(guide).toContainText('Local simulation');
+      await guide.locator('summary').press('Enter');
+      const notes = page.getByRole('region', { name: 'Study notes' });
+      await expect(notes.getByRole('heading', { name: 'Intuition' })).toBeVisible();
+      await notes.locator('summary').filter({ hasText: /^Mathematics$/ }).press('Enter');
+      await expect(notes.getByRole('heading', { name: 'Worked example', exact: true })).toBeVisible();
+      await notes.locator('summary').filter({ hasText: /^Research$/ }).press('Enter');
+      await expect(notes.getByRole('heading', { name: 'Further reading', exact: true })).toBeVisible();
+      const related = page.getByRole('region', { name: 'Related experiments' });
+      const relatedRoutes = await related.getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href')).sort());
+      expect(relatedRoutes).toEqual(experiment.related.map((id) => `#/${id}`).sort());
+      const localLinks = await page.locator('main a[href^="#/"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+      for (const href of localLinks) expect(knownRoutes.has(href as string), `${experiment.id} links to ${href}`).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    });
+  }
+});
+
+test('walkthrough values stay off the network and out of persistent browser storage', async ({ page }) => {
+  const marker = 'cipherlab-release-local-only-7c91';
+  const leaked: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes(marker) || request.postData()?.includes(marker)) leaked.push(request.method());
+  });
+  await page.goto(`${url}#/hashing`);
+  const message = page.getByRole('textbox', { name: 'Message A', exact: true });
+  const before = await message.inputValue();
+  await message.fill(marker);
+  await expect(page.getByLabel('SHA-256 digest A')).toHaveText(createHash('sha256').update(marker).digest('hex'));
+  const stored = await page.evaluate((value) => {
+    const contents = JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage), document.cookie, location.href]);
+    return contents.includes(value);
+  }, marker);
+  expect(stored).toBe(false);
+  await page.reload();
+  await expect(message).toHaveValue(before);
+  expect(leaked).toEqual([]);
+});
+
+test('production keeps lab entry chunks off the landing page', async ({ page }) => {
+  test.skip(!production, 'Requires the production asset names.');
+  const paths: string[] = [];
+  page.on('request', (request) => paths.push(new URL(request.url()).pathname));
+  await page.goto(url);
+  await expect(page.getByRole('heading', { name: 'Math. Trust. Secrets.' })).toBeVisible();
+  expect(paths.some((path) => /Lab-[\w-]+\.js$/.test(path))).toBe(false);
+  await page.goto(`${url}#/aes`);
+  await expect(page.getByRole('heading', { name: 'AES-128', exact: true })).toBeVisible();
+  expect(paths.some((path) => /AesLab-[\w-]+\.js$/.test(path))).toBe(true);
+  expect(paths.some((path) => /(?:RsaLab|ImageEncryptionLab)-[\w-]+\.js$/.test(path))).toBe(false);
 });
 
 test('computes the current residue while stepping and scrubbing with a keyboard', async ({ page }) => {
@@ -216,6 +329,15 @@ test('new catalog labs run their worked examples and expose inspectable results'
   await expect(page.getByText('Authentication tag (hex)', { exact: true })).toBeVisible();
   await page.getByRole('slider', { name: 'Pixel block' }).press('End');
   await expect(page.getByLabel('Pixel block')).not.toHaveValue('1');
+  const file = page.getByLabel('Choose a local image');
+  await file.setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('Not an image') });
+  await expect(page.getByRole('alert')).toContainText('Choose a PNG, JPEG, or WebP image');
+  const buffer = await readFile(new URL('../public/ecb-pattern.png', import.meta.url));
+  await file.setInputFiles({ name: 'local-example.png', mimeType: 'image/png', buffer });
+  await expect(page.getByRole('status')).toContainText('Comparison ready. Local image');
+  await openExample();
+  await expect(page.getByRole('status')).toContainText('Comparison ready. Bundled padlock');
+  await expect(file).toHaveValue('');
 });
 
 test('lab study levels, prerequisite links and answers support keyboard disclosure', async ({ page }) => {
@@ -427,7 +549,7 @@ test('theme changes cross-fade briefly and reduced motion swaps instantly', asyn
     observer.observe(element, { attributes: true, attributeFilter: ['class'] });
   });
   await page.getByRole('button', { name: 'Switch to light theme' }).press('Enter');
-  await expect(root).toHaveAttribute('data-observed-theme-duration', '0.28s');
+  await expect(root).toHaveAttribute('data-observed-theme-duration', /^0\.28s(?:,\s*0\.28s)*$/);
   await expect(root).not.toHaveClass(/theme-transition/);
   await expect(root).toHaveCSS('background-color', 'rgb(244, 248, 250)');
 
@@ -445,8 +567,9 @@ test('both palettes retain readable text, focus accents, and control outlines on
     const failures = await page.evaluate(() => {
       const css = getComputedStyle(document.documentElement);
       const luminance = (token: string) => {
-        const hex = css.getPropertyValue(`--color-${token}`).trim();
-        const rgb = [1, 3, 5].map((index) => Number.parseInt(hex.slice(index, index + 2), 16) / 255);
+        const value = css.getPropertyValue(`--color-${token}`).trim().slice(1);
+        const hex = value.length === 3 ? [...value].map((digit) => digit.repeat(2)).join('') : value;
+        const rgb = [0, 2, 4].map((index) => Number.parseInt(hex.slice(index, index + 2), 16) / 255);
         const [red, green, blue] = rgb.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
         return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
       };

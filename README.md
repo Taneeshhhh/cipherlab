@@ -26,6 +26,15 @@ npm.cmd run test:unit -- --pool=threads
 npm.cmd run test:e2e
 ```
 
+Use the same browser suite against the built files for release verification. The suite starts and stops its own preview server.
+
+```powershell
+npm.cmd run build
+$env:CIPHERLAB_TEST_PRODUCTION = '1'
+npm.cmd run test:e2e
+Remove-Item Env:CIPHERLAB_TEST_PRODUCTION
+```
+
 The browser suite targets Microsoft Edge through Playwright. Use the theme button in the header to audit both palettes. On a first visit, the theme follows the system preference.
 
 ## Architecture and deployment
