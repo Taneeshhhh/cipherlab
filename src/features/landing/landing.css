@@ -299,7 +299,19 @@
   stroke: var(--color-accent);
   stroke-width: 2;
   stroke-linecap: round;
+  stroke-dasharray: 1;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .residue-dial[data-still='false'] .residue-chord { animation: residue-draw 420ms ease-out both; }
+  .residue-dial[data-still='false'] .residue-value {
+    display: inline-block;
+    animation: residue-readout-enter 260ms ease-out both;
+  }
+}
+
+@keyframes residue-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes residue-readout-enter { from { opacity: 0.65; transform: translateY(0.18rem); } }
 
 .residue-node { fill: var(--color-muted); }
 .residue-node text { font: 400 11px / 1 var(--font-mono); }

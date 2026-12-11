@@ -38,7 +38,7 @@ export function PowerTrace({ trace }: { trace: ModularPowerTrace }) {
         ))}
       </ol>
       {step && (
-        <div className="rsa-active-step" key={index}>
+        <div className="rsa-active-step lab-step-entry" key={index}>
           <h3>Step {index + 1} of {trace.steps.length} · bit {step.bit}</h3>
           <div>
             <p>Square the factor</p>

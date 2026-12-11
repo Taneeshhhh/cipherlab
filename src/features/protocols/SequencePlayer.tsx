@@ -82,17 +82,19 @@ export function SequencePlayer({ actors, steps }: { actors: readonly Actor[]; st
         </div>
         <div className="sequence-inspector">
           <p className="sequence-progress" role="status" aria-live={playing ? 'off' : 'polite'}>Step {position + 1} of {steps.length} · {current.title}</p>
-          <h3>{current.title}</h3>
-          <p className="lab-equation">{current.from === current.to
-            ? `${actors[current.from].name} · local operation`
-            : `${actors[current.from].name} → ${actors[current.to].name}`}</p>
-          <p>{current.summary}</p>
-          <dl>
-            {current.fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-          </dl>
-          {current.outcome && <p className="sequence-outcome" data-outcome={current.outcome}>
-            {current.outcome === 'accepted' ? 'Accepted' : 'Rejected'}
-          </p>}
+          <div className="sequence-detail lab-step-entry" key={position}>
+            <h3>{current.title}</h3>
+            <p className="lab-equation">{current.from === current.to
+              ? `${actors[current.from].name} · local operation`
+              : `${actors[current.from].name} → ${actors[current.to].name}`}</p>
+            <p>{current.summary}</p>
+            <dl>
+              {current.fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            </dl>
+            {current.outcome && <p className="sequence-outcome" data-outcome={current.outcome}>
+              {current.outcome === 'accepted' ? 'Accepted' : 'Rejected'}
+            </p>}
+          </div>
         </div>
       </div>
     </section>

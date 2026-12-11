@@ -96,7 +96,7 @@
   overflow-wrap: anywhere;
 }
 
-.sequence-inspector > * + * { margin-top: 0.65rem; }
+.sequence-inspector > * + *, .sequence-detail > * + * { margin-top: 0.65rem; }
 .sequence-inspector h3 { font: 400 clamp(1.85rem, 4vw, 3.2rem) / 1 var(--font-display); }
 .sequence-progress { color: var(--color-accent); font: 0.78rem / 1.45 var(--font-mono); }
 .sequence-inspector dl { margin-top: 1rem; }

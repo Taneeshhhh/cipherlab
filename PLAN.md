@@ -131,6 +131,13 @@ Phase 3.5.2 verification passed the production build, type checking, 48 Vitest t
 - Scope covers the three entries explicitly listed as planned in the catalog when the audit began. Separate research milestones and non-catalog roadmap items remain in their existing planning sections.
 - Verification passed the production build, TypeScript, 106 Vitest tests, and all 30 Edge Playwright tests. The initial regression run identified a timing-sensitive theme assertion and a preset change that made RSA Reset run the example. Both were corrected. Production screenshots of the directory and new labs were inspected at 1440 and 390 px, with an additional 320 px overflow check.
 
+### Phase 6.1 interaction and motion
+
+- The modular dial advances while the hero is visible and yields to manual input for the rest of the visit. Pause motion also pauses the particles, orbit lettering, and category ticker. Decorative motion respects the system preference.
+- Signatures and HMAC animate public transfer. Tamper in transit appends one character to the received message and runs the same verification as the manual control. Calculation walkthroughs share keyboard stepping, active markers, and opt-in playback that suspends offscreen.
+- The catalog filters immediately and retains the search across category changes. Shared Study Notes reveal on entry. The mathematics and cryptography engines remain on their existing interfaces.
+- Verified the production build, TypeScript, 106 Vitest tests, and all 32 Edge Playwright tests. Inspected the dial, signature transfer, catalog, and Euclidean walkthrough at 1440 px in dark mode and 390 px in light mode. The production preview reported no console errors or horizontal overflow in those checks.
+
 ### Reuse patterns and extraction points
 
 | Pattern | Start with | Reuse when justified |

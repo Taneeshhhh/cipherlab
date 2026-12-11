@@ -26,7 +26,7 @@
   align-items: end;
 }
 
-.catalog-heading .catalog-result-count { margin-top: 0.65rem; font-size: 1rem; }
+.catalog-heading .catalog-result-count { min-height: 1.5em; margin-top: 0.65rem; font-size: 1rem; }
 
 .catalog-layout {
   display: grid;
@@ -113,6 +113,16 @@
 .catalog-entry-status {
   flex: none;
   text-align: right;
+}
+
+.catalog-entry-arrow { display: inline-block; margin-left: 0.35rem; opacity: 0.65; }
+.catalog-section li:is(:hover, :focus-within) { border-color: var(--color-accent); }
+.catalog-section li:is(:hover, :focus-within) .catalog-entry-arrow { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-section li, .catalog-nav a { transition: border-color 180ms, background-color 180ms, color 180ms; }
+  .catalog-entry-arrow { transition: transform 180ms, opacity 180ms; }
+  .catalog-section li:is(:hover, :focus-within) .catalog-entry-arrow { transform: translateX(0.2rem); }
 }
 
 .catalog-section li p:not(.catalog-entry-meta) {

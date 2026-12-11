@@ -16,6 +16,7 @@ export function AuthenticationWorkbench({ method }: { method: Method }) {
   const [message, setMessage] = useState(example);
   const [received, setReceived] = useState(example);
   const [verdict, setVerdict] = useState<boolean>();
+  const [transfer, setTransfer] = useState(0);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const subtle = globalThis.crypto?.subtle;
@@ -61,6 +62,7 @@ export function AuthenticationWorkbench({ method }: { method: Method }) {
       const bytes = await authenticateText(subtle, keys.sender, message);
       setProof({ bytes, message });
       setReceived(message);
+      setTransfer((previous) => previous + 1);
     } catch {
       setError(`Web Crypto could not produce the ${evidence}.`);
     } finally {
@@ -68,13 +70,14 @@ export function AuthenticationWorkbench({ method }: { method: Method }) {
     }
   }
 
-  async function verify() {
+  async function verify(value = received) {
     if (!subtle || !keys || !proof) return;
     setError('');
     setVerdict(undefined);
     setBusy(`Verifying the ${evidence}…`);
+    setTransfer((previous) => previous + 1);
     try {
-      setVerdict(await verifyText(subtle, keys.receiver, received, proof.bytes));
+      setVerdict(await verifyText(subtle, keys.receiver, value, proof.bytes));
     } catch {
       setError('Web Crypto could not finish verification.');
     } finally {
@@ -120,9 +123,19 @@ export function AuthenticationWorkbench({ method }: { method: Method }) {
         </div>
         <div className="integrity-transit">
           <span className="integrity-role">Public transfer</span>
-          <div className="integrity-line" aria-hidden="true"><span>→</span></div>
+          <svg className="integrity-line" viewBox="0 0 120 24" aria-hidden="true">
+            <path d="M2 12H116" strokeDasharray="3 5" />
+            {transfer > 0 && <path key={transfer} className="integrity-signal" d="M2 12H116" pathLength={100} />}
+            <path d="m109 6 7 6-7 6" />
+          </svg>
           <p>Message + {evidence}</p>
           {proof && <span className="lab-equation">{proof.bytes.length} {evidence} bytes</span>}
+          <button className="lab-button lab-button--quiet integrity-tamper" type="button" disabled={locked || !proof}
+            onClick={() => {
+              const changed = received + '!';
+              editReceived(changed);
+              void verify(changed);
+            }}>Tamper in transit</button>
         </div>
         <div className="integrity-station">
           <h3>Verifier</h3>
@@ -132,7 +145,7 @@ export function AuthenticationWorkbench({ method }: { method: Method }) {
               onChange={(event) => editReceived(event.currentTarget.value)} />
           </label>
           <div className="lab-actions">
-            <button className="lab-button" type="button" disabled={locked || !proof} onClick={verify}>Verify {evidence}</button>
+            <button className="lab-button" type="button" disabled={locked || !proof} onClick={() => void verify()}>Verify {evidence}</button>
             <button className="lab-button lab-button--quiet" type="button" disabled={locked || !proof}
               onClick={() => editReceived(received + '!')}>Modify received message</button>
             {proof && received !== proof.message && <button className="lab-button lab-button--quiet" type="button" disabled={locked}
@@ -141,8 +154,10 @@ export function AuthenticationWorkbench({ method }: { method: Method }) {
         </div>
       </div>
       <p className="integrity-verdict" data-valid={verdict} role="status" aria-label="Verification result">
-        {verdict === undefined ? (proof ? 'Ready to verify the received message.' : 'Verification result appears here.')
-          : verdict ? 'Verification passed. The received bytes match the proof.' : 'Verification failed. This proof does not authenticate the received bytes.'}
+        <span key={verdict === undefined ? 'waiting' : String(verdict)} className={verdict === undefined ? undefined : 'lab-step-entry'}>
+          {verdict === undefined ? (proof ? 'Ready to verify the received message.' : 'Verification result appears here.')
+            : verdict ? 'Verification passed. The received bytes match the proof.' : 'Verification failed. This proof does not authenticate the received bytes.'}
+        </span>
       </p>
       {error && <p className="lab-error" role="alert">{error}</p>}
       {proof && <details className="integrity-proof">

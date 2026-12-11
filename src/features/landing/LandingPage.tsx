@@ -4,7 +4,7 @@ import { modPow } from '../../crypto/numberTheory';
 import { HeroAtmosphere } from './HeroAtmosphere';
 import { ResidueDial } from './ResidueDial';
 import { residueExample } from './residueExample';
-import { useSceneVisibility } from './useSceneVisibility';
+import { useSceneVisibility } from '../../components/ui/useSceneVisibility';
 import './landing.css';
 
 const { base, modulus, initialExponent } = residueExample;
@@ -61,7 +61,7 @@ export function LandingPage() {
           </div>
 
           <div className="landing-figure" ref={dial}>
-            <ResidueDial />
+            <ResidueDial autoplay={heroVisible && !motionPaused} paused={motionPaused} />
           </div>
 
           <div className="landing-scene-note">

@@ -108,7 +108,7 @@ export function App() {
             <Lab /><RelatedExperiments experiment={experiment} lab />
           </LearningLabFrame> :
             experiment ? <ExperimentPreview experiment={experiment} /> :
-            inCatalog ? <ExperimentIndex key={activeCategory ?? 'all'} activeCategory={activeCategory} /> :
+            inCatalog ? <ExperimentIndex activeCategory={activeCategory} /> :
               inPath ? <LearningPath /> : inGlossary ? <Glossary /> : <LandingPage />}
         </Suspense>
       </main>

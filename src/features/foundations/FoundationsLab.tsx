@@ -54,14 +54,15 @@ function ResidueDiagram({ diagram, clock }: { diagram: CircleDiagram; clock: boo
   );
 }
 
-function RemainderLadder({ remainders }: { remainders: readonly bigint[] }) {
+function RemainderLadder({ remainders, step }: { remainders: readonly bigint[]; step: number }) {
   const maximum = Math.max(1, ...remainders.map(Number));
+  const active = Math.min(step + 1, remainders.length - 2);
   return (
     <figure className="workbench-ladder">
       <figcaption>Euclidean remainders</figcaption>
       <ol>
         {remainders.map((value, index) => (
-          <li key={index}>
+          <li key={index} data-active={index === active}>
             <meter min={0} max={maximum} value={Number(value)} aria-label={`Remainder ${index}`} />
             <span>{value.toString()}</span>
           </li>
@@ -85,6 +86,7 @@ export default function FoundationsLab() {
   } catch (cause) {
     error = cause instanceof Error ? cause.message : 'Check the input values.';
   }
+  const remainders = report?.remainders;
 
   function selectLesson(next: Lesson) {
     setExampleRun((run) => run + 1);
@@ -153,8 +155,9 @@ export default function FoundationsLab() {
             <>
               <output className="workbench-result" aria-label="Calculation result">{report.result}</output>
               {report.circle && <ResidueDiagram diagram={report.circle} clock={lesson === 'clock'} />}
-              {report.remainders && <RemainderLadder remainders={report.remainders} />}
-              <CalculationSteps key={stepKey} steps={report.steps} />
+              <CalculationSteps key={stepKey} steps={report.steps} diagram={remainders && ((step) => (
+                <RemainderLadder remainders={remainders} step={step} />
+              ))} />
             </>
           )}
         </div>

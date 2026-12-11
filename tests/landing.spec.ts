@@ -218,9 +218,13 @@ test('lab study levels, prerequisite links and answers support keyboard disclosu
   await intro.getByRole('button', { name: 'Go to study notes' }).press('Enter');
   const notes = page.getByRole('region', { name: 'Study notes' });
   await expect(notes).toBeFocused();
+  await expect(notes.getByRole('heading', { name: 'Study notes' })).toHaveAttribute('data-revealed', '');
   await expect(notes.getByRole('heading', { name: 'Pseudocode' })).toHaveCount(0);
   await notes.locator('summary').filter({ hasText: /^Mathematics$/ }).press('Enter');
   await expect(notes.getByRole('heading', { name: 'Pseudocode' })).toBeVisible();
+  const worked = notes.getByRole('heading', { name: 'Worked example' });
+  await worked.evaluate((heading) => heading.scrollIntoView({ block: 'center' }));
+  await expect(worked.locator('..')).toHaveAttribute('data-revealed', '');
   await notes.locator('summary').filter({ hasText: /^Research$/ }).press('Enter');
   await expect(notes.getByRole('heading', { name: 'History and applications' })).toBeVisible();
   await notes.getByText('Reveal answer', { exact: true }).press('Space');
@@ -236,6 +240,12 @@ test('catalog search filters an experiment category without changing the route',
   await expect(page.getByRole('status')).toHaveText('1 experiment found.');
   await expect(page.getByRole('link', { name: 'Classical cryptography', exact: true }).last()).toBeVisible();
   await expect(page.getByRole('link', { name: 'AES', exact: true }).last()).toHaveCount(0);
+  const navigation = page.getByRole('navigation', { name: 'Experiment categories' });
+  await navigation.getByRole('link', { name: 'Symmetric cryptography', exact: true }).click();
+  await expect(search).toHaveValue('Vigenère');
+  await expect(page.getByText('No experiments match this search.')).toBeVisible();
+  await navigation.getByRole('link', { name: 'All categories' }).click();
+  await expect(page.getByRole('status')).toHaveText('1 experiment found.');
   await search.fill('unmatched phrase');
   await expect(page.getByRole('status')).toHaveText('0 experiments found.');
 });
@@ -283,6 +293,27 @@ test('browses the categorized index and reaches the image lab through the legacy
   await expect(page.getByRole('link', { name: 'Image encryption comparisons' })).toHaveAccessibleDescription('Available');
   await page.getByRole('link', { name: 'Image encryption comparisons' }).click();
   await expect(page.getByRole('heading', { name: 'Image encryption comparisons' })).toBeVisible();
+});
+
+test('the dial advances on its own, obeys the motion toggle, and hands playback to the user', async ({ page }) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(url);
+  const dial = page.getByRole('slider', { name: 'Exponent' });
+  await expect(page.locator('.landing-hero')).toHaveAttribute('data-in-view', 'true');
+  await expect(dial).toHaveValue('4');
+  await page.clock.fastForward(2300);
+  await expect(dial).toHaveValue('5');
+  await page.getByRole('button', { name: 'Pause motion' }).click();
+  await page.clock.fastForward(5000);
+  await expect(dial).toHaveValue('5');
+  await page.getByRole('button', { name: 'Resume motion' }).click();
+  await page.clock.fastForward(2300);
+  await expect(dial).toHaveValue('6');
+  await dial.press('Home');
+  await page.locator('h1').click();
+  await page.clock.fastForward(5000);
+  await expect(dial).toHaveValue('0');
 });
 
 test('opening animation leaves the dial live and pauses after scrolling offscreen', async ({ page }) => {
@@ -536,11 +567,40 @@ test('RSA-PSS and ECDSA generate fresh keys and reject edited signed messages', 
     const verdict = page.getByRole('status', { name: 'Verification result' });
     await page.getByRole('button', { name: 'Verify signature' }).click();
     await expect(verdict).toContainText('Verification passed.');
+    const original = await page.getByLabel('Received message').inputValue();
+    await page.getByRole('button', { name: 'Tamper in transit' }).click();
+    await expect(page.getByLabel('Received message')).toHaveValue(original + '!');
+    await expect(verdict).toHaveAttribute('data-valid', 'false');
     await page.getByLabel('Received message').fill('Changed after signing.');
     await page.getByRole('button', { name: 'Verify signature' }).click();
     await expect(verdict).toContainText('Verification failed.');
   }
   expect(errors).toEqual([]);
+});
+
+test('calculation focus and playback follow the active Euclidean divisor with reduced motion', async ({ page }) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${url}#/prime-numbers`);
+  await page.getByRole('combobox', { name: 'Exercise' }).selectOption('euclid');
+  const viewer = page.getByRole('group', { name: 'Calculation walkthrough' });
+  const step = viewer.getByRole('slider');
+  const activeRow = viewer.locator('.workbench-ladder li[data-active="true"]');
+  const play = viewer.getByRole('button', { name: 'Auto-play steps' });
+  await step.press('ArrowRight');
+  await expect(step).toHaveValue('2');
+  await expect(activeRow).toHaveText('10');
+  await play.press('ArrowLeft');
+  await expect(step).toHaveValue('1');
+  await expect(activeRow).toHaveText('46');
+  await play.click();
+  await expect(play).toHaveAttribute('aria-pressed', 'true');
+  await page.clock.fastForward(1300);
+  await expect(step).toHaveValue('2');
+  await play.click();
+  await page.clock.fastForward(2400);
+  await expect(step).toHaveValue('2');
+  await expect(viewer.locator('.lab-step-entry')).toHaveCSS('animation-name', 'none');
 });
 
 test('protocol playback advances, pauses and resets while challenge scenarios change the verdict', async ({ page }) => {

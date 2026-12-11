@@ -1,4 +1,4 @@
-import { createContext, useContext, useId } from 'react';
+import { createContext, useContext, useEffect, useId, useRef } from 'react';
 import { learningLevels, type LearningContent } from './content';
 import { glossary, lessonGuides, researchContext } from './lessonGuide';
 import './learning.css';
@@ -28,8 +28,11 @@ export function LearningStart() {
           <Vocabulary terms={guide.terms} />
         </div>
         <div className="lab-actions">
-          <button type="button" className="lab-button lab-button--quiet" onClick={() =>
-            document.getElementById('current-study-notes')?.focus()}>Go to study notes</button>
+          <button type="button" className="lab-button lab-button--quiet" onClick={() => {
+            const notes = document.getElementById('current-study-notes');
+            notes?.focus({ preventScroll: true });
+            notes?.scrollIntoView({ block: 'start' });
+          }}>Go to study notes</button>
           <a className="lab-link" href="#/learn">Beginner learning path</a>
           <a className="lab-link" href="#/glossary">Glossary</a>
         </div>
@@ -42,11 +45,24 @@ export function LearningNotes({ content }: { content: LearningContent }) {
   const notesId = useId();
   const route = useContext(LearningContext);
   const guide = route && lessonGuides[route.id];
+  const notes = useRef<HTMLElement>(null);
 
+  useEffect(() => {
+    if (!notes.current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute('data-revealed', '');
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -8% 0px' });
+    for (const target of notes.current.querySelectorAll('[data-reveal]')) observer.observe(target);
+    return () => observer.disconnect();
+  }, [route?.id]);
   return (
-    <section className="learning-notes" aria-labelledby={notesId} id={guide ? 'current-study-notes' : undefined}
+    <section ref={notes} className="learning-notes" aria-labelledby={notesId} id={guide ? 'current-study-notes' : undefined}
       tabIndex={guide ? -1 : undefined}>
-      <h2 id={notesId}>Study notes</h2>
+      <h2 id={notesId} data-reveal>Study notes</h2>
       {learningLevels.map((level) => {
         const { paragraphs, terminology, examples, references } = content[level];
         const additionalTerms = terminology?.filter(({ term }) => level !== 'Intuition' || !guide?.terms.includes(term));
@@ -69,7 +85,7 @@ export function LearningNotes({ content }: { content: LearningContent }) {
                 </dl>
               )}
               {examples?.map(({ title, prompt, inputs }) => (
-                <div className="learning-example" key={title}>
+                <div className="learning-example" key={title} data-reveal>
                   <h4>{title}</h4>
                   <p>{prompt}</p>
                   <dl aria-label="Example inputs">
@@ -81,7 +97,7 @@ export function LearningNotes({ content }: { content: LearningContent }) {
               ))}
               {guide && level === 'Mathematics' && <>
                 <h4>Formula summary</h4><p className="lab-equation">{guide.formula}</p>
-                <h4>Worked example</h4><p>{guide.worked}</p>
+                <div className="learning-example" data-reveal><h4>Worked example</h4><p>{guide.worked}</p></div>
                 <h4>Pseudocode</h4><pre className="learning-code"><code>{guide.pseudocode}</code></pre>
                 {route.prerequisites.length > 0 && <div>
                   <h4>Prerequisites to explore</h4>

@@ -1,5 +1,5 @@
-import { useId, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useId, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { modPow } from '../../crypto/numberTheory';
 import { experiments } from '../../app/experiments';
 import { residueExample } from './residueExample';
@@ -38,11 +38,19 @@ const graduations = Array.from({ length: 64 }, (_, index) => {
   return { inner: pointAt(angle, 117), outer: pointAt(angle, index % 4 === 0 ? 125 : 121) };
 });
 
-export function ResidueDial() {
+export function ResidueDial({ autoplay, paused }: { autoplay: boolean; paused: boolean }) {
   const headingId = useId();
   const inputId = useId();
   const reduceMotion = useReducedMotion();
   const [{ exponent, hasInteracted }, setStep] = useState({ exponent: initialExponent, hasInteracted: false });
+  const [controlsFocused, setControlsFocused] = useState(false);
+  useEffect(() => {
+    if (!autoplay || reduceMotion || hasInteracted || controlsFocused) return;
+    const timer = window.setTimeout(() => setStep((step) => step.hasInteracted ? step : {
+      ...step, exponent: (step.exponent + 1) % (cycleLength + 1),
+    }), 2200);
+    return () => window.clearTimeout(timer);
+  }, [autoplay, controlsFocused, exponent, hasInteracted, reduceMotion]);
   const residue = orbit[exponent];
   const previousResidue = exponent > 0 ? orbit[exponent - 1] : undefined;
   const current = atResidue(residue);
@@ -58,7 +66,7 @@ export function ResidueDial() {
   }
 
   return (
-    <figure className="residue-dial" aria-labelledby={headingId}>
+    <figure className="residue-dial" data-still={paused} aria-labelledby={headingId}>
       <div className="residue-header">
         <h2 id={headingId}>The modular dial</h2>
         <span>Fig. 1 · Computed live</span>
@@ -77,13 +85,11 @@ export function ResidueDial() {
           <polyline className="residue-orbit" points={orbitPoints} />
           {exponent > 1 && <polyline className="residue-history" points={pathPoints(orbit.slice(0, exponent))} />}
           {chord && (
-            <motion.line
+            <line
               key={exponent}
               className="residue-chord"
               {...chord}
-              initial={hasInteracted && !reduceMotion ? { pathLength: 0 } : false}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: reduceMotion ? 0 : 0.28, ease: 'easeOut' }}
+              pathLength={1}
             />
           )}
           {residues.map((value) => {
@@ -102,9 +108,9 @@ export function ResidueDial() {
       </div>
 
       <figcaption className="residue-caption">
-        <div className="residue-readout" aria-live="polite" aria-atomic="true">
+        <div className="residue-readout" aria-live={hasInteracted || controlsFocused ? 'polite' : 'off'} aria-atomic="true">
           <p className="residue-equation">
-            <span aria-hidden="true">
+            <span key={exponent} className="residue-value" aria-hidden="true">
               {base.toString()}<sup>{exponent}</sup> mod {modulus.toString()} = <strong>{residue}</strong>
             </span>
             <span className="visually-hidden">{`${base} to the power of ${exponent} modulo ${modulus} equals ${residue}.`}</span>
@@ -112,7 +118,10 @@ export function ResidueDial() {
           <p className="residue-reduction">{operation}</p>
         </div>
 
-        <div className="residue-controls">
+        <div className="residue-controls" onFocus={() => setControlsFocused(true)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setControlsFocused(false);
+          }}>
           <label htmlFor={inputId}>Exponent <span>{exponent} / {cycleLength}</span></label>
           <div className="residue-stepper">
             <button type="button" aria-label="Previous step" disabled={exponent === 0} onClick={() => moveTo(exponent - 1)}>

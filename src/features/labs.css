@@ -97,6 +97,18 @@ select.lab-field {
   cursor: default;
 }
 
+.lab-button--quiet[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-petrol); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-button, .sequence-row, .rsa-bit-strip button, .hash-bit, .aes-state [data-marked],
+  .lab-field :is(input, select, textarea) {
+    transition: background-color 180ms, border-color 180ms, color 180ms;
+  }
+  .lab-step-entry, [data-reveal][data-revealed] { animation: lab-state-enter 260ms ease-out both; }
+}
+
+@keyframes lab-state-enter { from { opacity: 0.72; transform: translateY(0.24rem); } }
+
 .lab-error {
   color: var(--color-error);
 }
